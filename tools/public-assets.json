@@ -1,6 +1,7 @@
 {
   "files": [
     "public/CNAME",
+    "public/apple-touch-icon.png",
     "public/bikes/blank-ammo-bmx.webp",
     "public/bikes/canyon-nerve-al-fr.webp",
     "public/bikes/canyon-roadlite.webp",
@@ -13,9 +14,15 @@
     "public/bikes/stanton-slackline.webp",
     "public/bikes/timetry-dirt-jump.webp",
     "public/bikes/van-rysel-grvl-af.webp",
+    "public/favicon-16.png",
+    "public/favicon-32.png",
+    "public/favicon-48.png",
+    "public/favicon.ico",
     "public/favicon.svg",
     "public/fonts/OFL.txt",
     "public/fonts/barlow-condensed-extrabold.ttf",
+    "public/icon-192.png",
+    "public/icon-512.png",
     "public/og-image.png",
     "public/robots.txt"
   ]

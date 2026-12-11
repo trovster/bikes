@@ -1,12 +1,7 @@
 import "./style.css";
 import { bikes, bikeImage, bikeName } from "./bikes.ts";
-import {
-  nearestChapter,
-  updateState,
-  type DisplayMode,
-  type ShowroomState,
-} from "./state.ts";
-import type { BikeStage } from "./viewer.ts";
+import { nearestChapter, updateState, type ShowroomState } from "./state.ts";
+import { mountIcons } from "./icons.ts";
 
 function element<T extends HTMLElement>(id: string): T {
   const result = document.getElementById(id);
@@ -15,15 +10,12 @@ function element<T extends HTMLElement>(id: string): T {
 }
 const stage = element("stage");
 const image = element<HTMLImageElement>("bike-image");
-const modelHost = element("model-host");
-const illustrationButton = element<HTMLButtonElement>("illustration-mode");
-const prototypeButton = element<HTMLButtonElement>("prototype-mode");
 const previousButton = element<HTMLButtonElement>("previous-bike");
 const nextButton = element<HTMLButtonElement>("next-bike");
-const explosion = element<HTMLInputElement>("explosion");
-const explodeButton = element<HTMLButtonElement>("explode-button");
 const collection = element<HTMLDialogElement>("collection-dialog");
 const about = element<HTMLDialogElement>("about-dialog");
+const details = element("bike-details");
+const displayTitle = element("display-title");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const number = (i: number) => String(i + 1).padStart(2, "0");
 const hashIndex = () =>
@@ -33,10 +25,6 @@ let state: ShowroomState = {
   mode: "illustration",
   explosion: 0,
 };
-let viewer: BikeStage | undefined;
-let viewerPromise: Promise<void> | undefined;
-let disposed = false;
-let webglUnavailable = false;
 let scrollFrame = 0;
 let initialScroll = true;
 const events = new AbortController();
@@ -78,9 +66,6 @@ function select(index: number) {
   if (next === state) return;
   state = next;
   renderBike();
-  renderControls();
-  viewer?.setBike(bikes[state.index]);
-  viewer?.setExplosion(0, false);
 }
 
 function renderBike(animate = true) {
@@ -94,11 +79,19 @@ function renderBike(animate = true) {
   element("category").textContent = bike.category;
   element("headline").textContent = bike.headline;
   element("description").textContent = bike.description;
-  element<HTMLAnchorElement>("story-link").href =
-    `https://www.trovster.com/loves/cycling/${bike.source}`;
+  element("side-note").textContent = bike.tagline;
+  const story = element<HTMLAnchorElement>("story-link");
+  story.hidden = !bike.story;
+  if (bike.story)
+    story.href = `https://www.trovster.com/loves/cycling/${bike.story}`;
+  else story.removeAttribute("href");
+  element("bike-stage").setAttribute(
+    "aria-label",
+    `${bikeName(bike)}: illustration`,
+  );
   element("current-number").textContent = number(state.index);
   element("chapter-label").textContent =
-    `${number(state.index)} — THE COLLECTION`;
+    `${number(state.index)} — The Collection`;
   element("scroll-hint").textContent =
     state.index === bikes.length - 1
       ? "The last chapter"
@@ -107,6 +100,8 @@ function renderBike(animate = true) {
     `${state.index + 1} of ${bikes.length}: ${bikeName(bike)}. ${bike.category}.`;
   image.src = bikeImage(bike);
   image.alt = `${bikeName(bike)} bicycle illustration. ${bike.category}.`;
+  measureDetails();
+  fitTitles();
   stage.dataset.index = String(state.index);
   previousButton.disabled = state.index === 0;
   nextButton.disabled = state.index === bikes.length - 1;
@@ -134,98 +129,35 @@ function renderBike(animate = true) {
   });
 }
 
-function renderControls() {
-  const prototype = state.mode === "prototype";
-  stage.dataset.mode = state.mode;
-  stage.dataset.explosion = String(state.explosion);
-  image.hidden = prototype;
-  modelHost.hidden = !prototype;
-  element("model-label").hidden = !prototype;
-  element("explode-controls").hidden = !prototype;
-  element("component-labels").hidden = !prototype || state.explosion < 0.6;
-  element("component-labels").setAttribute("aria-hidden", "true");
-  element("bike-stage").setAttribute(
-    "aria-label",
-    `${bikeName(bikes[state.index])}: ${prototype ? "generic 3D bicycle prototype" : "illustration"}`,
-  );
-  illustrationButton.setAttribute("aria-pressed", String(!prototype));
-  prototypeButton.setAttribute("aria-pressed", String(prototype));
-  illustrationButton.classList.toggle("is-selected", !prototype);
-  prototypeButton.classList.toggle("is-selected", prototype);
-  element("interaction-hint").textContent = prototype
-    ? "Drag to rotate · Scroll to explore"
-    : webglUnavailable
-      ? "3D unavailable · Enjoy the illustrations"
-      : "An illustration from my collection";
-  explosion.value = String(Math.round(state.explosion * 100));
-  explosion.setAttribute(
-    "aria-valuetext",
-    `${Math.round(state.explosion * 100)} percent separated`,
-  );
-  explodeButton.innerHTML =
-    state.explosion > 0
-      ? '<span aria-hidden="true">↙</span> Assemble bike'
-      : '<span aria-hidden="true">↗</span> Explode bike';
-  explodeButton.setAttribute("aria-pressed", String(state.explosion > 0));
-  viewer?.setActive(prototype && !collection.open && !about.open);
+function measureDetails() {
+  stage.style.setProperty("--details-height", `${details.offsetHeight}px`);
 }
 
-function fail3D() {
-  webglUnavailable = true;
-  viewer?.dispose();
-  viewer = undefined;
-  prototypeButton.disabled = true;
-  prototypeButton.title =
-    "3D is unavailable in this browser. The illustrations remain available.";
-  state = updateState(
-    state,
-    { type: "mode", mode: "illustration" },
-    bikes.length,
-  );
-  renderControls();
-  element("loading-message").hidden = true;
-  stage.dataset.loading = "false";
-  element("interaction-hint").textContent =
-    "3D unavailable · Enjoy the illustrations";
-  element("announcement").textContent =
-    "3D is unavailable in this browser. Showing the bike illustration.";
-}
-
-async function setMode(mode: DisplayMode) {
-  state = updateState(state, { type: "mode", mode }, bikes.length);
-  renderControls();
-  if (mode === "illustration") {
-    element("loading-message").hidden = true;
-    return;
+function fitSingleLine(target: HTMLElement, available: number) {
+  target.style.removeProperty("font-size");
+  const range = document.createRange();
+  range.selectNodeContents(target);
+  const width = range.getBoundingClientRect().width;
+  if (width > available && available > 0) {
+    const size = parseFloat(getComputedStyle(target).fontSize);
+    target.style.fontSize = `${(size * available) / width}px`;
   }
-  if (!viewerPromise) {
-    element("loading-message").hidden = false;
-    stage.dataset.loading = "true";
-    viewerPromise = import("./viewer.ts")
-      .then(({ createBikeStage }) => {
-        if (disposed) return;
-        viewer = createBikeStage(modelHost, fail3D);
-        viewer.setBike(bikes[state.index]);
-      })
-      .catch(fail3D)
-      .finally(() => {
-        element("loading-message").hidden = true;
-        stage.dataset.loading = "false";
-        renderControls();
-      });
-  }
-  await viewerPromise;
-  if (disposed || !viewer || state.mode !== "prototype") return;
-  viewer.resetView();
-  viewer.setExplosion(state.explosion, false);
-  renderControls();
 }
 
-function setExplosion(amount: number, animate = true) {
-  state = updateState(state, { type: "explode", amount }, bikes.length);
-  viewer?.setExplosion(state.explosion, animate && !motion.matches);
-  renderControls();
+function fitTitles() {
+  fitSingleLine(displayTitle, displayTitle.parentElement!.clientWidth * 0.98);
+  if (collection.open) {
+    const header = collection.querySelector<HTMLElement>(".dialog-header")!;
+    const close = header.querySelector<HTMLElement>(".close-button")!;
+    const gap = parseFloat(getComputedStyle(header).columnGap) || 0;
+    fitSingleLine(
+      element("collection-title"),
+      header.clientWidth - close.offsetWidth - gap,
+    );
+  }
 }
+const detailsObserver = new ResizeObserver(measureDetails);
+detailsObserver.observe(details);
 
 document.querySelectorAll<HTMLButtonElement>("[data-bike]").forEach((button) =>
   on(button, "click", () => {
@@ -235,19 +167,9 @@ document.querySelectorAll<HTMLButtonElement>("[data-bike]").forEach((button) =>
 );
 on(previousButton, "click", () => navigate(state.index - 1));
 on(nextButton, "click", () => navigate(state.index + 1));
-on(illustrationButton, "click", () => {
-  void setMode("illustration");
-});
-on(prototypeButton, "click", () => {
-  void setMode("prototype");
-});
-on(explodeButton, "click", () => setExplosion(state.explosion > 0 ? 0 : 1));
-on(explosion, "input", () =>
-  setExplosion(Number(explosion.value) / 100, false),
-);
-on(element("reset-view"), "click", () => {
-  viewer?.resetView();
-  setExplosion(0);
+on(document.querySelector<HTMLElement>(".wordmark")!, "click", (event) => {
+  event.preventDefault();
+  navigate(0);
 });
 on(document.querySelector<HTMLElement>(".skip-link")!, "click", (event) => {
   event.preventDefault();
@@ -255,17 +177,15 @@ on(document.querySelector<HTMLElement>(".skip-link")!, "click", (event) => {
 });
 on(element("open-collection"), "click", () => {
   collection.showModal();
-  renderControls();
+  fitTitles();
 });
 on(element("open-about"), "click", () => {
   about.showModal();
-  renderControls();
 });
 for (const dialog of [collection, about]) {
   dialog
     .querySelector<HTMLButtonElement>("[data-close]")!
     .addEventListener("click", () => dialog.close(), { signal: events.signal });
-  on(dialog, "close", renderControls);
   on(dialog, "click", (event) => {
     if (event.target !== dialog) return;
     const box = dialog.getBoundingClientRect();
@@ -279,6 +199,37 @@ for (const dialog of [collection, about]) {
   });
 }
 
+window.addEventListener(
+  "keydown",
+  (event) => {
+    if (
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      collection.open ||
+      about.open
+    )
+      return;
+    const target = event.target;
+    if (
+      target instanceof Element &&
+      target.closest('input, textarea, select, [contenteditable="true"]')
+    )
+      return;
+    const direction = (
+      { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 } as Record<
+        string,
+        number
+      >
+    )[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    if (!event.repeat) navigate(state.index + direction, false);
+  },
+  { signal: events.signal },
+);
 window.addEventListener(
   "scroll",
   () => {
@@ -305,6 +256,7 @@ let chapterHeight = chapters[0].getBoundingClientRect().height;
 window.addEventListener(
   "resize",
   () => {
+    fitTitles();
     const nextHeight = chapters[0].getBoundingClientRect().height;
     if (Math.abs(nextHeight - chapterHeight) > 1) {
       chapterHeight = nextHeight;
@@ -314,16 +266,19 @@ window.addEventListener(
   { signal: events.signal },
 );
 renderBike(false);
-renderControls();
+mountIcons();
 history.scrollRestoration = "manual";
 navigate(state.index, false);
 initialScroll = false;
 stage.dataset.ready = "true";
+void document.fonts.ready.then(fitTitles);
+document.fonts.addEventListener("loadingdone", fitTitles, {
+  signal: events.signal,
+});
 
 if (import.meta.hot)
   import.meta.hot.dispose(() => {
-    disposed = true;
     events.abort();
+    detailsObserver.disconnect();
     cancelAnimationFrame(scrollFrame);
-    viewer?.dispose();
   });

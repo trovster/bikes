@@ -25,9 +25,11 @@
     "test": "node --test tests/*.test.mjs",
     "audit": "node tools/audit-public.mjs",
     "prepare:images": "node tools/prepare-images.mjs",
+    "branding": "node tools/render-branding.mjs",
     "test:browser": "playwright test"
   },
   "dependencies": {
+    "@hugeicons/core-free-icons": "4.4.0",
     "three": "0.187.0"
   },
   "devDependencies": {

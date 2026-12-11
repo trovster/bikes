@@ -4,13 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#111211" />
-    <title>Bikes — A personal collection by Trevor Morris</title>
+    <title>MyBikes — A personal collection by Trevor Morris</title>
     <meta
       name="description"
-      content="Twelve bikes. Countless miles. Explore Trevor Morris’s personal collection, from mountain trails to the road, one bike at a time."
+      content="Explore Trevor Morris’s personal collection, from mountain trails to the road, one bike at a time."
     />
     <link rel="canonical" href="https://bikes.trovster.com/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
     <link
       rel="preload"
       href="/fonts/barlow-condensed-extrabold.ttf"
@@ -20,10 +27,7 @@
     />
     <link rel="preload" href="/bikes/santa-cruz-solo.webp" as="image" />
     <meta property="og:type" content="website" />
-    <meta
-      property="og:title"
-      content="Bikes — Twelve bikes. Countless miles."
-    />
+    <meta property="og:title" content="MyBikes" />
     <meta
       property="og:description"
       content="A personal collection by Trevor Morris. Illustrated, explored, taken apart."
@@ -37,13 +41,10 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="An orange Santa Cruz Solo in front of enormous orange SOLO typography on a dark stage."
+      content="Four illustrated bikes in a dark two-by-two grid with the orange-accented MYBIKES. logo in the centre."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="Bikes — Twelve bikes. Countless miles."
-    />
+    <meta name="twitter:title" content="MyBikes" />
     <meta
       name="twitter:description"
       content="A personal bike collection by Trevor Morris."
@@ -64,20 +65,15 @@
       >
         <div class="atmosphere" aria-hidden="true"></div>
         <header class="header">
-          <a
-            class="wordmark"
-            href="https://www.trovster.com"
-            aria-label="Trevor Morris’s website"
-            ><svg viewBox="0 0 58 30" aria-hidden="true">
-              <g fill="none" stroke="currentColor" stroke-width="1.6">
-                <circle cx="12" cy="19" r="10" />
-                <circle cx="46" cy="19" r="10" />
-                <path d="m12 19 11-16 12 16H12M23 3h17l6 16M21 3h-6m23 0h7" />
-              </g></svg
-            ><span>BIKES<span class="wordmark-dot">.</span></span></a
+          <a class="wordmark" href="#" aria-label="MyBikes"
+            ><span class="wordmark-my">My</span>Bikes<span class="wordmark-dot"
+              >.</span
+            ></a
           >
           <span class="header-caption"
-            >A personal collection<br /><span>by Trevor Morris</span></span
+            >A personal collection<br /><span
+              >by <a href="https://www.trovster.com">Trevor Morris</a></span
+            ></span
           >
           <div class="header-actions">
             <button
@@ -86,8 +82,13 @@
               type="button"
               aria-haspopup="dialog"
             >
-              <span class="grid-icon" aria-hidden="true">▦</span> The collection
-              <span class="count-badge">12</span>
+              <svg
+                class="icon grid-icon"
+                data-icon="collection"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              ></svg
+              ><span>The Collection</span>
             </button>
             <button
               class="about-button"
@@ -96,27 +97,30 @@
               aria-haspopup="dialog"
               aria-label="About this collection"
             >
-              i
+              <svg
+                class="icon"
+                data-icon="info"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              ></svg>
             </button>
           </div>
         </header>
 
         <div class="chapter-label">
           <span class="small-rule" aria-hidden="true"></span
-          ><span id="chapter-label">01 — THE COLLECTION</span>
+          ><span id="chapter-label">00 — The Collection</span>
         </div>
         <div class="title-wrap" aria-hidden="true">
           <span class="brand" id="brand">Santa Cruz</span>
           <div class="display-title" id="display-title">Solo</div>
         </div>
-        <div class="side-note" aria-hidden="true">
-          TWO WHEELS. A THOUSAND STORIES.
+        <div class="side-note" id="side-note" aria-hidden="true">
+          Two Wheels. A Thousand Trails.
         </div>
         <div class="floor" aria-hidden="true">
           <div class="floor-rings"></div>
           <div class="floor-line"></div>
-          <span class="floor-mark floor-mark-left">+</span
-          ><span class="floor-mark floor-mark-right">+</span>
         </div>
 
         <div
@@ -134,29 +138,6 @@
             alt="Orange Santa Cruz Solo bicycle illustration"
             fetchpriority="high"
           />
-          <div class="model-host" id="model-host" hidden></div>
-          <div class="model-label" id="model-label" hidden>
-            <span class="status-dot"></span>3D PROTOTYPE
-            <span> / Example bike</span>
-          </div>
-          <div
-            class="loading-message"
-            id="loading-message"
-            role="status"
-            hidden
-          >
-            Setting the stage…
-          </div>
-          <div
-            class="component-labels"
-            id="component-labels"
-            aria-hidden="true"
-            hidden
-          >
-            <span>SADDLE / SEATPOST</span><span>COCKPIT / FORK</span
-            ><span>REAR WHEEL</span><span>FRAME / DRIVETRAIN</span
-            ><span>FRONT WHEEL</span>
-          </div>
         </div>
 
         <div class="bike-info" id="bike-details" tabindex="-1">
@@ -171,70 +152,14 @@
             class="story-link"
             id="story-link"
             href="https://www.trovster.com/loves/cycling/santa-cruz-solo"
-            >The story behind the bike <span aria-hidden="true">↗</span></a
-          >
-        </div>
-
-        <div class="interaction-panel">
-          <div class="mode-switch" role="group" aria-label="Display mode">
-            <button
-              id="illustration-mode"
-              class="mode-button is-selected"
-              type="button"
-              aria-pressed="true"
-            >
-              <svg viewBox="0 0 20 20" aria-hidden="true">
-                <rect x="3" y="3" width="14" height="14" rx="1" />
-                <path d="m3 14 4-5 4 4 3-3 3 4" />
-                <circle cx="13" cy="7" r="1" /></svg
-              >Illustration</button
-            ><button
-              id="prototype-mode"
-              class="mode-button"
-              type="button"
-              aria-pressed="false"
-            >
-              <svg viewBox="0 0 20 20" aria-hidden="true">
-                <path
-                  d="m10 2 7 4v8l-7 4-7-4V6l7-4Zm0 8 7-4M10 10 3 6m7 4v8"
-                /></svg
-              >3D prototype
-            </button>
-          </div>
-          <p class="interaction-hint" id="interaction-hint">
-            An illustration from my collection
-          </p>
-          <div class="explode-controls" id="explode-controls" hidden>
-            <div class="explode-row">
-              <button
-                id="explode-button"
-                class="explode-button"
-                type="button"
-                aria-pressed="false"
-              >
-                <span aria-hidden="true">↗</span> Explode bike</button
-              ><button
-                id="reset-view"
-                class="reset-button"
-                type="button"
-                aria-label="Reset the 3D view"
-              >
-                Reset view <span aria-hidden="true">↺</span>
-              </button>
-            </div>
-            <label class="range-row" for="explosion"
-              ><span>Assembled</span
-              ><input
-                id="explosion"
-                type="range"
-                min="0"
-                max="100"
-                step="1"
-                value="0"
-                aria-label="Component separation"
-              /><span>Exploded</span></label
-            >
-          </div>
+            >The story behind the bike
+            <svg
+              class="icon"
+              data-icon="arrow-up-right"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            ></svg
+          ></a>
         </div>
 
         <nav class="navigation" aria-label="Bike navigation">
@@ -249,14 +174,24 @@
             aria-label="Previous bike"
             disabled
           >
-            ←</button
+            <svg
+              class="icon"
+              data-icon="arrow-left"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            ></svg></button
           ><button
             class="arrow-button"
             id="next-bike"
             type="button"
             aria-label="Next bike"
           >
-            →
+            <svg
+              class="icon"
+              data-icon="arrow-right"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            ></svg>
           </button>
         </nav>
         <footer class="stage-footer">
@@ -269,7 +204,7 @@
             id="chapter-track"
             aria-label="Choose a bike"
           ></div>
-          <span class="footer-note">Built to ride. Kept for the stories.</span>
+          <span class="footer-note">Built to ride.</span>
         </footer>
         <p
           class="sr-only"
@@ -287,23 +222,22 @@
       aria-labelledby="collection-title"
     >
       <div class="dialog-header">
-        <div>
-          <span class="eyebrow">THE PERSONAL COLLECTION</span>
-          <h2 id="collection-title">Every bike has a story.</h2>
-        </div>
+        <h2 id="collection-title">My Collection.</h2>
         <button
           class="close-button"
           type="button"
           data-close
           aria-label="Close collection"
         >
-          ×
+          <svg
+            class="icon"
+            data-icon="close"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          ></svg>
         </button>
       </div>
       <div class="collection-grid" id="collection-grid"></div>
-      <p class="dialog-footnote">
-        Twelve bikes. Countless miles. Pick one to take a closer look.
-      </p>
     </dialog>
     <dialog
       class="about-dialog"
@@ -311,38 +245,43 @@
       aria-labelledby="about-title"
     >
       <div class="dialog-header">
-        <span class="eyebrow">A NOTE FROM THE GARAGE</span
-        ><button
+        <h2 id="about-title">A life on<br />two wheels.</h2>
+        <button
           class="close-button"
           type="button"
           data-close
           aria-label="Close about"
         >
-          ×
+          <svg
+            class="icon"
+            data-icon="close"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          ></svg>
         </button>
       </div>
-      <h2 id="about-title">A life on<br />two wheels.</h2>
       <p>
         I’m Trevor. Over the years, a lot of bikes have come and gone. This is a
         small collection of the bikes, the rides, and the stories that stayed
         with me.
       </p>
       <p>
-        The illustrations are my own. The 3D view is an early, generic
-        prototype: a little experiment in taking a bike apart. Detailed models
-        of each bike will follow.
+        The illustrations are my own. Detailed 3D models of each bike are
+        planned, with a closer look at the individual components.
       </p>
       <a class="story-link" href="https://www.trovster.com/loves/cycling/bikes"
-        >More about my bikes <span aria-hidden="true">↗</span></a
-      >
-      <div class="about-credits">
-        <a href="https://github.com/trovster/bikes">View source ↗</a
-        ><span>Typeface: Barlow Condensed · OFL</span>
-      </div>
+        >More about my bikes
+        <svg
+          class="icon"
+          data-icon="arrow-up-right"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        ></svg
+      ></a>
     </dialog>
     <noscript
       ><div class="noscript-note">
-        This collection uses JavaScript for navigation and 3D.
+        This collection uses JavaScript for navigation.
         <a href="https://www.trovster.com/loves/cycling/bikes"
           >Explore the illustrated bike stories.</a
         >

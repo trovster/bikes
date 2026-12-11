@@ -1,27 +1,36 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-test("collection navigation, native scrolling, deep links and boundaries", async ({
+async function settle(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  await page
+    .locator("#bike-image")
+    .evaluate((image: HTMLImageElement) => image.decode());
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
+}
+
+test("navigation, native scrolling, deep links and boundaries", async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "Santa Cruz Solo", exact: true }),
-  ).toBeAttached();
+  await expect(page.locator("#bike-name")).toHaveText("Santa Cruz Solo");
   await expect(
     page.getByRole("button", { name: "Previous bike", exact: true }),
   ).toBeDisabled();
-  await expect(page.locator("#bike-image")).toHaveJSProperty(
-    "naturalWidth",
-    1600,
-  );
   await page.getByRole("button", { name: "Next bike", exact: true }).click();
   await expect(page).toHaveURL(/#orbea-wild-fs$/);
-  await page.getByRole("button", { name: /The collection/ }).click();
+  await page
+    .getByRole("button", { name: "The Collection", exact: true })
+    .click();
   await expect(
-    page.getByRole("dialog", { name: "Every bike has a story." }),
+    page.getByRole("dialog", { name: "My Collection." }),
   ).toBeVisible();
   await expect(page.locator(".collection-card")).toHaveCount(12);
   await page.locator(".collection-card").last().click();
@@ -36,153 +45,272 @@ test("collection navigation, native scrolling, deep links and boundaries", async
   expect(errors).toEqual([]);
 });
 
-test("3D stays in one canvas, explodes, resets and retains mode across bikes", async ({
+test("arrow keys jump between bikes and leave open dialogs alone", async ({
+  page,
+}) => {
+  await page.goto("/");
+  for (const [key, index] of [
+    ["ArrowDown", "1"],
+    ["ArrowRight", "2"],
+    ["ArrowUp", "1"],
+    ["ArrowLeft", "0"],
+    ["ArrowLeft", "0"],
+  ]) {
+    await page.keyboard.press(key);
+    await expect(page.locator("#stage")).toHaveAttribute("data-index", index);
+  }
+  await page
+    .getByRole("button", { name: "The Collection", exact: true })
+    .click();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#stage")).toHaveAttribute("data-index", "0");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#stage")).toHaveAttribute("data-index", "1");
+});
+
+test("taglines and published story links follow each selected bike", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator("canvas")).toHaveCount(0);
-  await page.getByRole("button", { name: "3D prototype", exact: true }).click();
-  await expect(page.locator("canvas")).toBeVisible();
-  await expect(page.locator("#stage")).toHaveAttribute("data-loading", "false");
-  await page.getByRole("button", { name: "Explode bike" }).click();
-  await expect(page.locator("#stage")).toHaveAttribute("data-explosion", "1");
-  await expect(page.locator("#component-labels")).toBeVisible();
-  await page.getByRole("button", { name: "Assemble bike" }).click();
-  await expect(page.locator("#explosion")).toHaveValue("0");
-  await page.getByRole("slider").fill("45");
-  await expect(page.locator("#stage")).toHaveAttribute(
-    "data-explosion",
-    "0.45",
+  const stories: Record<number, string> = {
+    0: "santa-cruz-solo",
+    1: "going-electric",
+    2: "road-cycling",
+    6: "a-bmx-story",
+  };
+  const taglines = new Set<string>();
+  for (let i = 0; i < 12; i++) {
+    await page.locator("#chapter-track button").nth(i).click();
+    await expect(page.locator("#stage")).toHaveAttribute(
+      "data-index",
+      String(i),
+    );
+    taglines.add((await page.locator("#side-note").textContent())!);
+    if (stories[i]) {
+      await expect(page.locator("#story-link")).toBeVisible();
+      await expect(page.locator("#story-link")).toHaveAttribute(
+        "href",
+        `https://www.trovster.com/loves/cycling/${stories[i]}`,
+      );
+      await expect(page.locator("#story-link svg path")).toHaveCount(1);
+    } else {
+      await expect(page.locator("#story-link")).toBeHidden();
+      await expect(page.locator("#story-link")).not.toHaveAttribute("href");
+    }
+  }
+  expect(taglines.size).toBe(12);
+  await expect(page.locator("#side-note")).toHaveCSS(
+    "text-transform",
+    "uppercase",
   );
-  await page.getByRole("button", { name: "Next bike", exact: true }).click();
-  await expect(page.locator("#bike-name")).toHaveText("Orbea Wild FS");
-  await expect(
-    page.getByRole("button", { name: "3D prototype", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("#explosion")).toHaveValue("0");
-  await page.getByRole("button", { name: "Illustration", exact: true }).click();
-  await expect(page.locator("#bike-image")).toBeVisible();
-  await page.getByRole("button", { name: "3D prototype", exact: true }).click();
-  await expect(page.locator("canvas")).toHaveCount(1);
-  await page.getByRole("button", { name: "Explode bike" }).click();
-  await page.getByRole("button", { name: "Reset the 3D view" }).click();
-  await expect(page.locator("#explosion")).toHaveValue("0");
 });
 
-test("WebGL failure leaves illustrations and bike navigation available", async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (
-      ...args: Parameters<typeof original>
-    ) {
-      if (String(args[0]).startsWith("webgl")) return null;
-      return original.apply(this, args);
-    } as typeof original;
-  });
+test("wordmark, Hugeicons and simplified modal content", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "3D prototype", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "3D prototype", exact: true }),
-  ).toBeDisabled();
-  await expect(page.locator("#bike-image")).toBeVisible();
-  await expect(page.locator("#interaction-hint")).toContainText(
-    "3D unavailable",
+  await expect(page.locator(".wordmark")).toHaveText("MyBikes.");
+  await expect(page.locator(".wordmark")).toHaveCSS(
+    "text-transform",
+    "uppercase",
   );
-  await page.getByRole("button", { name: "Next bike", exact: true }).click();
-  await expect(page.locator("#bike-name")).toHaveText("Orbea Wild FS");
-});
-
-test("mobile portrait and landscape keep controls in view and preserve selected bike", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/#van-rysel-grvl-af");
-  await expect(page.locator("#bike-name")).toHaveText("Van Rysel GRVL AF");
-  for (const id of [
-    "#bike-image",
-    "#illustration-mode",
-    "#prototype-mode",
+  await expect(page.locator(".wordmark")).toHaveCSS(
+    "font-family",
+    /Barlow Condensed/,
+  );
+  await expect(
+    page.locator(
+      ".wordmark svg, .mode-switch, .interaction-hint, canvas, .floor-mark",
+    ),
+  ).toHaveCount(0);
+  const accent = await page
+    .locator("#current-number")
+    .evaluate((el) => getComputedStyle(el).color);
+  await expect(page.locator(".wordmark-my")).toHaveCSS("color", accent);
+  await expect(page.locator(".wordmark-dot")).toHaveCSS("color", accent);
+  for (const selector of [
+    "#previous-bike",
     "#next-bike",
     "#open-collection",
+    "#open-about",
+    ".close-button",
   ]) {
-    await expect(page.locator(id)).toBeInViewport({ ratio: 0.95 });
+    for (const button of await page.locator(selector).all())
+      expect(
+        await button.locator("svg[data-icon] :is(path,circle)").count(),
+      ).toBeGreaterThan(0);
   }
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  ).toBe(true);
-  await page.getByRole("button", { name: "3D prototype", exact: true }).click();
-  await expect(page.locator("canvas")).toBeVisible();
-  await expect(page.locator("canvas")).toHaveCSS("touch-action", "pan-y");
-  await page.setViewportSize({ width: 844, height: 390 });
-  await expect(page.locator("#bike-name")).toHaveText("Van Rysel GRVL AF");
-  await expect(page.locator("#prototype-mode")).toBeInViewport();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator("#prototype-mode")).toBeInViewport();
-  await page.setViewportSize({ width: 375, height: 667 });
-  await expect(page.locator("#prototype-mode")).toBeInViewport({ ratio: 0.95 });
-  await expect(page.locator("#explosion")).toBeInViewport({ ratio: 0.95 });
-});
-
-test("dialogs support keyboard dismissal and return focus", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "About this collection" }).click();
-  await expect(page.getByRole("dialog", { name: /A life on/ })).toBeVisible();
+  await page.locator(".header-caption a").hover();
+  await expect(page.locator(".header-caption a")).toHaveCSS(
+    "color",
+    "rgb(255, 255, 255)",
+  );
+  await page
+    .getByRole("button", { name: "The Collection", exact: true })
+    .click();
+  await expect(page.getByRole("heading", { name: "My Collection." })).toHaveCSS(
+    "font-family",
+    /Barlow Condensed/,
+  );
+  await expect(
+    page.locator("#collection-dialog .eyebrow, .dialog-footnote"),
+  ).toHaveCount(0);
+  const close = page.getByRole("button", { name: "Close collection" });
+  await close.hover();
+  await expect(close).toHaveCSS("border-top-color", accent);
+  await expect(close).toHaveCSS("color", accent);
   await page.keyboard.press("Escape");
   await expect(
-    page.getByRole("dialog", { name: /A life on/ }),
-  ).not.toBeVisible();
+    page.getByRole("button", { name: "The Collection", exact: true }),
+  ).toBeFocused();
+  await page.getByRole("button", { name: "About this collection" }).click();
+  await expect(
+    page.locator("#about-dialog .eyebrow, .about-credits"),
+  ).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await expect(
     page.getByRole("button", { name: "About this collection" }),
   ).toBeFocused();
 });
 
-test("capture desktop and mobile states for visual review", async ({
+test("details, pagination and vertical text stay anchored above the footer", async ({
+  page,
+}) => {
+  await page.goto("/");
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 390, height: 844 },
+    { width: 375, height: 667 },
+    { width: 844, height: 390 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await settle(page);
+    for (const selector of [
+      "#bike-image",
+      "#bike-details",
+      ".navigation",
+      "#open-collection",
+      ".stage-footer",
+    ])
+      await expect(page.locator(selector)).toBeInViewport({ ratio: 0.95 });
+    const layout = await page.evaluate(() => {
+      const footer = document
+        .querySelector(".stage-footer")!
+        .getBoundingClientRect();
+      const details = document
+        .querySelector("#bike-details")!
+        .getBoundingClientRect();
+      const side = document
+        .querySelector("#side-note")!
+        .getBoundingClientRect();
+      return {
+        gaps: ["#bike-details", ".navigation"].map(
+          (selector) =>
+            footer.top -
+            document.querySelector(selector)!.getBoundingClientRect().bottom,
+        ),
+        sideGap: details.top - side.bottom,
+      };
+    });
+    for (const gap of layout.gaps) {
+      expect(gap).toBeGreaterThan(8);
+      expect(gap).toBeLessThan(36);
+    }
+    if (viewport.width > 1050) expect(layout.sideGap).toBeCloseTo(20, 0);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    for (const dialog of ["collection", "about"]) {
+      await page.locator(`#open-${dialog}`).click();
+      await expect(page.locator(`#${dialog}-dialog h2`)).toBeInViewport({
+        ratio: 0.95,
+      });
+      await expect(
+        page.locator(`#${dialog}-dialog .close-button`),
+      ).toBeInViewport({ ratio: 0.95 });
+      await page.keyboard.press("Escape");
+    }
+  }
+});
+
+test("mobile titles fit, the collection heading stays on one line and arrows have room", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator("#bike-image")).toHaveJSProperty(
-    "naturalWidth",
-    1600,
-  );
+  for (const width of [320, 375, 390, 650]) {
+    await page.setViewportSize({ width, height: 812 });
+    for (let i = 0; i < 12; i++) {
+      await page.locator("#chapter-track button").nth(i).click();
+      const fits = await page.locator("#display-title").evaluate((target) => {
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        const text = range.getBoundingClientRect(),
+          available = target.parentElement!.getBoundingClientRect();
+        return (
+          text.left >= available.left - 1 && text.right <= available.right + 1
+        );
+      });
+      expect(fits, `Bike ${i + 1} must fit at ${width}px`).toBe(true);
+    }
+    const gap = await page.evaluate(
+      () =>
+        document.querySelector(".navigation")!.getBoundingClientRect().left -
+        document.querySelector("#bike-details")!.getBoundingClientRect().right,
+    );
+    expect(gap).toBeGreaterThanOrEqual(24);
+    await page
+      .getByRole("button", { name: "The Collection", exact: true })
+      .click();
+    const heading = await page
+      .locator("#collection-title")
+      .evaluate((target) => {
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        return {
+          lines: range.getClientRects().length,
+          right: range.getBoundingClientRect().right,
+          closeLeft: target
+            .parentElement!.querySelector(".close-button")!
+            .getBoundingClientRect().left,
+        };
+      });
+    expect(heading.lines).toBe(1);
+    expect(heading.right).toBeLessThan(heading.closeLeft);
+    await page.keyboard.press("Escape");
+  }
+});
+
+test("capture desktop, mobile, collection and about layouts", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await settle(page);
   await page.screenshot({ path: "shots/desktop-illustration.png" });
-  await page.getByRole("button", { name: "3D prototype", exact: true }).click();
-  await expect(page.locator("#stage")).toHaveAttribute("data-loading", "false");
-  await expect(page.locator("canvas")).toBeVisible();
-  await page.screenshot({ path: "shots/desktop-prototype.png" });
-  await page.getByRole("button", { name: "Explode bike" }).click();
-  await page.screenshot({ path: "shots/desktop-exploded.png" });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: "shots/mobile-exploded.png" });
-  await page.getByRole("button", { name: "Illustration", exact: true }).click();
-  await page.screenshot({ path: "shots/mobile-illustration.png" });
-  await page.setViewportSize({ width: 375, height: 667 });
-  await page.evaluate(
-    () =>
-      new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve)),
-      ),
-  );
-  await page.screenshot({ path: "shots/mobile-small.png" });
-  await page.setViewportSize({ width: 844, height: 390 });
-  await page.evaluate(
-    () =>
-      new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve)),
-      ),
-  );
-  await page.screenshot({ path: "shots/mobile-landscape.png" });
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.getByRole("button", { name: /The collection/ }).click();
-  await page.screenshot({ path: "shots/collection.png" });
+  for (const dialog of ["collection", "about"]) {
+    await page.locator(`#open-${dialog}`).click();
+    await page.screenshot({ path: `shots/${dialog}.png` });
+    await page.keyboard.press("Escape");
+  }
+  for (const [width, height, name] of [
+    [390, 844, "mobile-illustration"],
+    [375, 667, "mobile-small"],
+    [844, 390, "mobile-landscape"],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await settle(page);
+    await page.screenshot({ path: `shots/${name}.png` });
+    if (width < 650)
+      for (const dialog of ["collection", "about"]) {
+        await page.locator(`#open-${dialog}`).click();
+        await page.screenshot({ path: `shots/${name}-${dialog}.png` });
+        await page.keyboard.press("Escape");
+      }
+  }
 });
 
 test.describe("touch navigation", () => {
@@ -191,14 +319,10 @@ test.describe("touch navigation", () => {
     isMobile: true,
     viewport: { width: 390, height: 844 },
   });
-  test("vertical touch swipes over the 3D canvas scroll to another bike", async ({
+  test("vertical swipes over the bike scroll to another chapter", async ({
     page,
   }) => {
     await page.goto("/");
-    await page
-      .getByRole("button", { name: "3D prototype", exact: true })
-      .click();
-    await expect(page.locator("canvas")).toBeVisible();
     const session = await page.context().newCDPSession(page);
     await session.send("Input.dispatchTouchEvent", {
       type: "touchStart",
@@ -215,7 +339,6 @@ test.describe("touch navigation", () => {
       type: "touchEnd",
       touchPoints: [],
     });
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200);
     await expect
       .poll(() => page.locator("#stage").getAttribute("data-index"))
       .not.toBe("0");

@@ -77,14 +77,6 @@ for (const bike of bikes) {
   console.log(`${bike.id}: ${Math.round((await fs.stat(out)).size / 1024)} KB`);
 }
 
-// Rendered assets are committed. Normal builds never need the source collection.
-const hero = await sharp(path.join(root, "public/bikes/santa-cruz-solo.webp"))
-  .resize({ width: 860 })
-  .toBuffer();
-const backdrop = Buffer.from(
-  `<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="g"><stop stop-color="#49251c"/><stop offset="1" stop-color="#111211"/></radialGradient></defs><rect width="1200" height="630" fill="#111211"/><ellipse cx="600" cy="400" rx="620" ry="340" fill="url(#g)"/><text x="55" y="65" fill="#f2eee8" font-family="Arial,sans-serif" font-weight="bold" font-size="25" letter-spacing="5">TROVSTER / BIKES</text><text x="600" y="327" fill="#ff713d" font-family="Arial,sans-serif" font-weight="900" font-size="235" text-anchor="middle" letter-spacing="-12">SOLO</text><text x="55" y="590" fill="#d0c9be" font-family="Arial,sans-serif" font-size="18" letter-spacing="3">TWELVE BIKES. COUNTLESS MILES.</text></svg>`,
-);
-await sharp(backdrop)
-  .composite([{ input: hero, left: 170, top: 155 }])
-  .png()
-  .toFile(path.join(root, "public/og-image.png"));
+// Ordinary builds use the committed images and never need the source collection.
+const { renderBranding } = await import("./render-branding.mjs");
+await renderBranding();

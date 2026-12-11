@@ -53,3 +53,14 @@ The agreed direction is a dark showroom with dramatic lighting, a centred stage,
 - For the pilot, use Blender to reconstruct the illustration’s silhouette, gather references for unseen geometry, separate the components, then export and optimise a GLB. Test the original and exploded poses before rolling the process out across the collection.
 - Runtime assets and font files are self-hosted and committed. Normal builds do not require the original image directory, Blender, or any image-to-3D service.
 - Domain prerequisite: `CNAME bikes → trovster.github.io` at the authoritative Phurix DNS provider. Configure the GitHub Pages custom domain first; enable HTTPS when its certificate is ready.
+
+## Current interface refinement
+
+- Brand the page MyBikes in the display font, with My and the full stop in the active bike accent. Use a shorter divider and link Trevor Morris to the personal website.
+- Show illustrations only for now; retain the model, tests and viewer adapter in the source for future 3D integration.
+- Give each bike a title-case tagline rendered uppercase in CSS and anchored above its details. Link only to dedicated published bike stories.
+- Keep details and compact pagination just above the footer. All four arrow keys navigate between bikes, except in dialogs and editable fields.
+- Use official Hugeicons SVG arrows, dialpad-circle-01, info and close icons. Remove stage plus signs and modal eyebrows, guidance and footer credits.
+- Export stacked MY / BIKES icons with fixed Solo orange for MY, using genuine Barlow Condensed glyph outlines. The social preview places four bikes and a centred, accented MYBIKES. logo over the showroom’s atmospheric gradients and grain, with no individual panels, labels or numbers.
+- Keep mobile wordmark, bike descriptions and popover headings readable. Bike 11 uses the requested muted #a5a5a5 accent.
+- Fit My Collection on one line at every width, keep large bike titles inside their available space after font loading and resizing, and separate mobile pagination from the bike copy.

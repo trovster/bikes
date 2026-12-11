@@ -1,6 +1,6 @@
-# Bikes
+# MyBikes
 
-A personal bike collection by Trevor Morris. Twelve illustrated bikes on a shared, scroll-driven stage, with a dark showroom, oversized coloured typography and a working 3D prototype.
+A personal bike collection by Trevor Morris. Twelve illustrated bikes on a shared, scroll-driven stage, with a dark showroom, oversized coloured typography and per-bike editorial details. The 3D prototype remains in the source for future development.
 
 Local development: <https://bikes.trovster.test/>. Production target: <https://bikes.trovster.com/>. Repository: [trovster/bikes](https://github.com/trovster/bikes).
 
@@ -27,9 +27,9 @@ Open the Flock URL; do not start a second Vite process. `.env.local` is ignored 
 
 Scroll vertically to move through the bikes. The collection picker, chapter marks, previous/next buttons and URL hashes all address the same chapters. Each bike has a shareable URL, such as `/#van-rysel-grvl-af`. Navigation stops at the first and last bikes.
 
-Illustration mode is the default. **3D prototype** loads Three.js on demand and shows one generic trail bicycle recoloured for the selected bike. It is a placeholder, not a reconstruction of that bike. Drag to rotate; vertical touch gestures and the mouse wheel continue scrolling the collection. When the canvas has keyboard focus, arrow keys rotate and Home resets the angle.
+The public interface currently shows illustrations only. The 3D switch and controls are removed for now; the model and viewer adapter remain in the source for a later release. Reduced motion skips transitions, and vertical touch gestures scroll the collection. Left/up arrow keys select the previous bike; right/down select the next. These shortcuts leave open dialogs and editable fields alone.
 
-**Explode bike**, the separation slider and **Reset view** demonstrate independently movable wheels, frame, fork, cockpit, saddle/seatpost and drivetrain. Changing bikes retains the display mode and resets separation/camera. Reduced motion skips transitions. WebGL failure returns to the illustrations. Hidden tabs, illustration mode and open dialogs pause rendering.
+Each bike has a title-case tagline rendered uppercase in CSS, anchored above its details. Story links appear only for the Solo, Wild FS, Roadlite and Ammo, which have dedicated published stories. Unpublished and general collection pages are not used as individual bike stories.
 
 ## Checks
 
@@ -41,7 +41,7 @@ npm run audit -- --dist
 npm run test:browser
 ```
 
-Unit tests check scroll/state boundaries, all 12 transparent assets, model component geometry, repeated exact reassembly, and rejection of unreviewed/private assets. Playwright exercises navigation, deep links, mode changes, explosion, WebGL failure, keyboard dialogs, and mobile layout, and writes review screenshots to ignored `shots/`.
+Unit tests check scroll/state boundaries, all 12 transparent assets, model component geometry, repeated exact reassembly, and rejection of unreviewed/private assets. Playwright exercises arrow-key navigation, deep links, taglines and story links, SVG icons, keyboard dialogs, and responsive footer layout, and writes review screenshots to ignored `shots/`.
 
 Local browser tests use installed Google Chrome and Flock. CI pins Ubuntu 24.04 for compatibility with Playwright 1.58, installs Chromium and checks the production build through Vite preview. To test another already-running URL:
 
@@ -67,13 +67,13 @@ Or supply a directory containing the 12 bike folders:
 npm run prepare:images -- /absolute/path/to/bikes
 ```
 
-The script also generates the social preview. All prepared outputs are committed, so ordinary builds require no sibling checkout, image source files, remote image service or model service. Runtime images, fonts and other public files must be listed in `tools/public-assets.json`.
+`npm run branding` generates stacked MY / BIKES browser icons (16, 32, 48, 192 and 512 px), a multi-size ICO, an opaque 180 px Apple touch icon and a four-bike social preview with the centred MYBIKES. logo. The preview shares the showroom’s atmospheric gradients and grain, with no separate backgrounds behind the bikes or logo. Lettering is outlined directly from the bundled Barlow Condensed font, avoiding system-font fallback in every export. `prepare:images` also calls it. All prepared outputs are committed, so ordinary builds require no sibling checkout, image source files, remote image service or model service. Runtime images, fonts and other public files must be listed in `tools/public-assets.json`.
 
 Keep raw images, downloaded meshes and Blender projects in ignored `artifacts/` or `data/`; screenshots belong in `shots/`. The development server also denies private directories, environment files and key material. Local agent configuration, credentials, dependencies, build output and test artifacts are ignored.
 
 ## 3D architecture and next steps
 
-`src/bikes.ts` holds the typed catalogue and display copy. `src/state.ts` owns chapter/mode/separation transitions. `src/main.ts` connects scroll chapters and controls to a `BikeStage` adapter in `src/viewer.ts`. The generic geometry lives in `src/model.ts`.
+`src/bikes.ts` holds the typed catalogue and display copy. `src/state.ts` owns chapter/mode/separation transitions. `src/main.ts` connects the scroll chapters and illustration controls. The inactive `BikeStage` adapter remains in `src/viewer.ts` for future 3D integration. The generic geometry lives in `src/model.ts`.
 
 The adapter exposes `setBike`, `setActive`, `setExplosion`, `resetView` and `dispose`. A future GLB loader can replace model creation inside the adapter without changing navigation or controls. The component IDs are `frame`, `rearWheel`, `frontWheel`, `fork`, `cockpit`, `saddle` and `drivetrain`. Explosion always interpolates from original local transforms, never from an already-exploded pose.
 
@@ -100,6 +100,7 @@ Deployment setup on 11 December 2026: the source is pushed to GitHub, the Pages 
 ## Sources and licences
 
 - Bike illustrations and stories: Trevor Morris, [trovster.com](https://www.trovster.com/loves/cycling/bikes). Source code and original artwork are unlicensed unless stated otherwise.
+- [Hugeicons](https://hugeicons.com/) — MIT; official SVG paths supply arrows, the dialpad collection icon, info and modal close icons.
 - [Three.js](https://threejs.org/) — MIT. All prototype geometry and studio lighting are constructed locally; no purchased model or remote environment map is used.
 - Barlow Condensed by Jeremy Tribby — SIL Open Font License 1.1. The self-hosted font and its licence are in `public/fonts/`.
 - Design references: [Bike Line-up Configurator](https://motionsites.ai/design/bike-lineup-configurator), [Moto Showroom](https://motionsites.ai/design/moto-showroom), [Superbike Showroom](https://motionsites.ai/design/superbike-showroom), [Café Racer](https://motionsites.ai/design/cafe-racer).
