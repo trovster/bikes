@@ -1,0 +1,22 @@
+{
+  "files": [
+    "public/CNAME",
+    "public/bikes/blank-ammo-bmx.webp",
+    "public/bikes/canyon-nerve-al-fr.webp",
+    "public/bikes/canyon-roadlite.webp",
+    "public/bikes/charge-plug.webp",
+    "public/bikes/lapierre-zesty-black.webp",
+    "public/bikes/lapierre-zesty-silver.webp",
+    "public/bikes/mondraker-finalist-pro-sl.webp",
+    "public/bikes/orbea-wild-fs.webp",
+    "public/bikes/santa-cruz-solo.webp",
+    "public/bikes/stanton-slackline.webp",
+    "public/bikes/timetry-dirt-jump.webp",
+    "public/bikes/van-rysel-grvl-af.webp",
+    "public/favicon.svg",
+    "public/fonts/OFL.txt",
+    "public/fonts/barlow-condensed-extrabold.ttf",
+    "public/og-image.png",
+    "public/robots.txt"
+  ]
+}

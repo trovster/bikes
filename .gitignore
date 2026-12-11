@@ -1,0 +1,22 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+*.log
+*.tsbuildinfo
+.env*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+
+# Local tools, original images, raw models and authoring projects.
+/.agents/
+/.claude/
+/.codex/
+/.aws/
+artifacts/
+data/
+shots/
+test-results/
+playwright-report/
