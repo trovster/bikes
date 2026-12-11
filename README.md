@@ -43,7 +43,7 @@ npm run test:browser
 
 Unit tests check scroll/state boundaries, all 12 transparent assets, model component geometry, repeated exact reassembly, and rejection of unreviewed/private assets. Playwright exercises navigation, deep links, mode changes, explosion, WebGL failure, keyboard dialogs, and mobile layout, and writes review screenshots to ignored `shots/`.
 
-Local browser tests use installed Google Chrome and Flock. CI installs Playwright Chromium and checks the production build through Vite preview. To test another already-running URL:
+Local browser tests use installed Google Chrome and Flock. CI pins Ubuntu 24.04 for compatibility with Playwright 1.58, installs Chromium and checks the production build through Vite preview. To test another already-running URL:
 
 ```sh
 BIKES_BASE_URL=https://bikes.trovster.com npm run test:browser
@@ -94,6 +94,8 @@ Configure the custom domain in repository Pages settings first. Then add this re
 Enable **Enforce HTTPS** after GitHub provisions the certificate. The CNAME files do not configure the custom-domain setting for an Actions deployment. See [GitHub’s domain instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
 
 The authoritative nameservers are `ns1.phurix.com` and `ns2.phurix.com`. No DNS management connector is available in this workspace; the DNS record must be applied through that provider if it is not already present.
+
+Deployment setup on 11 December 2026: the source is pushed to GitHub, the Pages workflow has deployed successfully, and the custom domain is registered. The DNS record is still absent; public domain access and certificate provisioning depend on adding it.
 
 ## Sources and licences
 
