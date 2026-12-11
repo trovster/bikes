@@ -61,7 +61,7 @@ The agreed direction is a dark showroom with dramatic lighting, a centred stage,
 - Give each bike a title-case tagline rendered uppercase in CSS and anchored above its details. Link only to dedicated published bike stories.
 - Keep details and compact pagination just above the footer. All four arrow keys navigate between bikes, except in dialogs and editable fields.
 - Use official Hugeicons SVG arrows, dialpad-circle-01, info and close icons. Remove stage plus signs and modal eyebrows, guidance and footer credits.
-- Export stacked MY / BIKES icons with fixed Solo orange for MY, using genuine Barlow Condensed glyph outlines. The social preview places four bikes and a centred, accented MYBIKES. logo over the showroom’s atmospheric gradients and grain, with no individual panels, labels or numbers.
+- Export stacked MY / BIKES icons with fixed Solo orange for MY, using genuine Barlow Condensed glyph outlines. The social preview places four bikes in a two-by-two grid on plain black, with no logo, text, gradients or grain.
 - Keep mobile wordmark, bike descriptions and popover headings readable. Bike 11 uses the requested muted #a5a5a5 accent.
 - Fit My Collection on one line at every width, keep large bike titles inside their available space after font loading and resizing, and separate mobile pagination from the bike copy.
 - Fill Safari’s dynamic viewport with the stage/background and bottom controls, while keeping the hero artboard and chapter spacing on stable `svh`. Compensate the trailing scroll space so expanding browser chrome never shifts chapter anchors or strands the final bike.

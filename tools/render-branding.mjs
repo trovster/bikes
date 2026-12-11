@@ -66,25 +66,6 @@ export async function renderBranding() {
       x: 32 + (i % 2) * 578,
       y: 28 + Math.floor(i / 2) * 297,
     }));
-  // Match .atmosphere: a floor glow, an 8% Solo-orange ellipse at 50%/58%,
-  // and the same subtle fractal grain over the shared dark stage.
-  const atmosphere = Buffer.from(`
-    <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" color-interpolation="sRGB">
-      <defs>
-        <radialGradient id="floor" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(600 630) scale(848.528 890.955)">
-          <stop stop-color="#262823"/><stop offset=".62" stop-color="#262823" stop-opacity="0"/>
-        </radialGradient>
-        <radialGradient id="warm" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(600 365.4) scale(848.528 516.754)">
-          <stop stop-color="${ORANGE}" stop-opacity=".08"/><stop offset=".57" stop-color="${ORANGE}" stop-opacity="0"/>
-        </radialGradient>
-        <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".88" numOctaves="3" stitchTiles="stitch"/></filter>
-        <pattern id="texture" width="180" height="180" patternUnits="userSpaceOnUse"><path d="M0 0h180v180H0z" fill="#fff" filter="url(#grain)" opacity=".5"/></pattern>
-      </defs>
-      <rect width="1200" height="630" fill="${BACKGROUND}"/>
-      <rect width="1200" height="630" fill="url(#floor)"/>
-      <rect width="1200" height="630" fill="url(#warm)"/>
-      <rect width="1200" height="630" fill="url(#texture)" opacity=".09"/>
-    </svg>`);
   const images = await Promise.all(
     tiles.map(async ({ bike, x, y }) => {
       const input = await sharp(pub(bikeImage(bike).slice(1)))
@@ -99,24 +80,15 @@ export async function renderBranding() {
       };
     }),
   );
-  const logoText = "MYBIKES.";
-  const logo = face.layout(logoText, (i) =>
-    i < 2 || i === logoText.length - 1 ? ORANGE : WHITE,
-  );
-  const logoScale = 72 / logo.height;
-  const logoWidth = logo.width * logoScale;
-  const logoLeft = (1200 - logoWidth) / 2;
-  const logoBaseline = 315 + ((logo.top + logo.bottom) * logoScale) / 2;
-  const logoSvg = Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><g transform="translate(${logoLeft} ${logoBaseline}) scale(${logoScale} ${-logoScale})">${logo.paths}</g></svg>`,
-  );
-  await sharp(atmosphere)
-    .composite([...images, { input: logoSvg, left: 0, top: 0 }])
+  await sharp({
+    create: { width: 1200, height: 630, channels: 3, background: "#000000" },
+  })
+    .composite(images)
     .removeAlpha()
-    .png()
+    .png({ compressionLevel: 9 })
     .toFile(pub("og-image.png"));
   console.log(
-    "Rendered Barlow Condensed favicons and the four-bike social image with a centred MYBIKES. logo.",
+    "Rendered Barlow Condensed favicons and the four-bike social image on plain black.",
   );
 }
 

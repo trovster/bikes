@@ -69,7 +69,9 @@ Or supply a directory containing the 12 bike folders:
 npm run prepare:images -- /absolute/path/to/bikes
 ```
 
-`npm run branding` generates stacked MY / BIKES browser icons (16, 32, 48, 192 and 512 px), a multi-size ICO, an opaque 180 px Apple touch icon and a four-bike social preview with the centred MYBIKES. logo. The preview shares the showroom’s atmospheric gradients and grain, with no separate backgrounds behind the bikes or logo. Lettering is outlined directly from the bundled Barlow Condensed font, avoiding system-font fallback in every export. `prepare:images` also calls it. All prepared outputs are committed, so ordinary builds require no sibling checkout, image source files, remote image service or model service. Runtime images, fonts and other public files must be listed in `tools/public-assets.json`.
+`npm run branding` generates stacked MY / BIKES browser icons (16, 32, 48, 192 and 512 px), a multi-size ICO, an opaque 180 px Apple touch icon and a four-bike social preview on a plain black background, with no logo or text. Icon lettering is outlined directly from the bundled Barlow Condensed font, avoiding system-font fallback. `prepare:images` also calls it. All prepared outputs are committed, so ordinary builds require no sibling checkout, image source files, remote image service or model service. Runtime images, fonts and other public files must be listed in `tools/public-assets.json`.
+
+Social metadata uses an absolute HTTPS image URL with a version query, explicit PNG type and 1200 × 630 dimensions. Bump the image version in `index.html` when changing the preview to refresh cached image fetches. Slack also caches the shared page; after deployment, allow its cache to expire or share a fresh page query such as `/?preview=2` to request a new unfurl.
 
 Keep raw images, downloaded meshes and Blender projects in ignored `artifacts/` or `data/`; screenshots belong in `shots/`. The development server also denies private directories, environment files and key material. Local agent configuration, credentials, dependencies, build output and test artifacts are ignored.
 
