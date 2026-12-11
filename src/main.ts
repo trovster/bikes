@@ -116,7 +116,7 @@ function renderBike(animate = true) {
   if (location.hash !== `#${bike.id}`)
     history.replaceState(null, "", `#${bike.id}`);
   if (animate && !motion.matches) {
-    const target = element("bike-stage");
+    const target = stage;
     target.classList.remove("is-changing");
     void target.offsetWidth;
     target.classList.add("is-changing");

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { bikes } from "../../src/bikes.ts";
 
 async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
@@ -69,17 +70,12 @@ test("arrow keys jump between bikes and leave open dialogs alone", async ({
   await expect(page.locator("#stage")).toHaveAttribute("data-index", "1");
 });
 
-test("taglines and published story links follow each selected bike", async ({
+test("taglines and configured story links follow each selected bike", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const stories: Record<number, string> = {
-    0: "santa-cruz-solo",
-    1: "going-electric",
-    2: "road-cycling",
-    6: "a-bmx-story",
-  };
+  const stories = bikes.map((bike) => bike.story);
   const taglines = new Set<string>();
   for (let i = 0; i < 12; i++) {
     await page.locator("#chapter-track button").nth(i).click();
@@ -281,6 +277,86 @@ test("mobile titles fit, the collection heading stays on one line and arrows hav
     expect(heading.lines).toBe(1);
     expect(heading.right).toBeLessThan(heading.closeLeft);
     await page.keyboard.press("Escape");
+  }
+});
+
+test("Safari toolbar space fills without moving the artwork or changing chapter positions", async ({
+  page,
+}) => {
+  const stableHeight = 812;
+  await page.setViewportSize({ width: 390, height: stableHeight });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#stanton-slackline");
+  // Headless browsers have no collapsing address bar. Pin svh to its initial
+  // value while resizing the live viewport to model Safari's two unit systems.
+  await page.evaluate((height) => {
+    document.documentElement.style.setProperty(
+      "--artboard-height",
+      `${height}px`,
+    );
+    scrollTo({ top: height * 5 + 80, behavior: "instant" });
+  }, stableHeight);
+  await settle(page);
+  const snapshot = () =>
+    page.evaluate(() => ({
+      scroll: scrollY,
+      index: document.getElementById("stage")!.dataset.index,
+      maxScroll: document.documentElement.scrollHeight - innerHeight,
+      artwork: [".header", ".title-wrap", "#bike-stage", ".floor"].map(
+        (selector) => {
+          const { x, y, width, height } = document
+            .querySelector(selector)!
+            .getBoundingClientRect();
+          return { x, y, width, height };
+        },
+      ),
+      footer: document.querySelector(".stage-footer")!.getBoundingClientRect()
+        .bottom,
+      details: document.querySelector("#bike-details")!.getBoundingClientRect()
+        .bottom,
+      stage: document.getElementById("stage")!.getBoundingClientRect().toJSON(),
+      fillsBottom: Boolean(
+        document
+          .elementFromPoint(innerWidth / 2, innerHeight - 1)
+          ?.closest("#stage"),
+      ),
+      chapterTops: [...document.querySelectorAll(".chapter")].map(
+        (chapter) => chapter.getBoundingClientRect().top + scrollY,
+      ),
+    }));
+  const initial = await snapshot();
+  await page.screenshot({ path: "shots/mobile-toolbar-visible.png" });
+  for (const height of [932, 812, 932]) {
+    await page.setViewportSize({ width: 390, height });
+    await settle(page);
+    const current = await snapshot();
+    expect(current.artwork).toEqual(initial.artwork);
+    expect(current.scroll).toBe(initial.scroll);
+    expect(current.index).toBe(initial.index);
+    expect(current.maxScroll).toBe(initial.maxScroll);
+    expect(current.chapterTops).toEqual(initial.chapterTops);
+    expect(current.stage.y).toBe(0);
+    expect(current.stage.height).toBe(height);
+    expect(current.fillsBottom).toBe(true);
+    expect(current.footer - initial.footer).toBe(height - stableHeight);
+    expect(current.details - initial.details).toBe(height - stableHeight);
+    if (height === 932)
+      await page.screenshot({ path: "shots/mobile-toolbar-collapsed.png" });
+  }
+  await page.keyboard.press("End");
+  await page.locator("#chapter-track button").last().click();
+  await expect(page.locator("#stage")).toHaveAttribute("data-index", "11");
+  for (const height of [812, 932]) {
+    await page.setViewportSize({ width: 390, height });
+    await settle(page);
+    const last = await snapshot();
+    expect(last.scroll).toBe(stableHeight * 11);
+    expect(last.stage.y).toBe(0);
+    expect(last.stage.height).toBe(height);
+    expect(last.fillsBottom).toBe(true);
+    await expect(
+      page.getByRole("button", { name: "Next bike", exact: true }),
+    ).toBeDisabled();
   }
 });
 

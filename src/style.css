@@ -14,6 +14,8 @@
   --muted: #8c8e85;
   --line: #ffffff1a;
   --background: #111211;
+  --artboard-height: 100svh;
+  --visible-height: 100dvh;
   color-scheme: dark;
 }
 * {
@@ -95,21 +97,35 @@ svg {
 .skip-link:focus {
   transform: none;
 }
+.showroom {
+  overflow-anchor: none;
+}
 .stage {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: var(--visible-height);
   min-height: 0;
   overflow: hidden;
   isolation: isolate;
   background: #111211;
 }
+.stage-artwork {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--artboard-height);
+}
 .chapters {
-  margin-top: -100svh;
+  margin-top: calc(-1 * var(--visible-height));
+  /* Keep the last chapter reachable without changing the scroll range when
+     Safari reveals more space. Only the stage and its backdrop grow. */
+  padding-bottom: max(
+    0px,
+    calc(var(--visible-height) - var(--artboard-height))
+  );
   pointer-events: none;
 }
 .chapter {
-  height: 100svh;
+  height: var(--artboard-height);
   min-height: 0;
 }
 .atmosphere {
@@ -373,10 +389,10 @@ svg {
     opacity 0.22s,
     transform 0.4s;
 }
-.bike-stage.is-changing .bike-image {
+.stage.is-changing .bike-image {
   animation: bike-arrive 0.55s both;
 }
-.bike-stage.is-changing + .bike-info {
+.stage.is-changing .bike-info {
   animation: copy-arrive 0.4s both;
 }
 @keyframes bike-arrive {

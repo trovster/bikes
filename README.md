@@ -27,9 +27,11 @@ Open the Flock URL; do not start a second Vite process. `.env.local` is ignored 
 
 Scroll vertically to move through the bikes. The collection picker, chapter marks, previous/next buttons and URL hashes all address the same chapters. Each bike has a shareable URL, such as `/#van-rysel-grvl-af`. Navigation stops at the first and last bikes.
 
+The stage fills the live viewport (`dvh`), while the bike, large title and header use a stable `svh` artboard. When Safari’s toolbar collapses, the background expands and the details/footer follow the visible bottom; the bike keeps its size and position. Chapter spacing stays on the stable artboard height, with a trailing compensation that keeps the last chapter and scroll range unchanged.
+
 The public interface currently shows illustrations only. The 3D switch and controls are removed for now; the model and viewer adapter remain in the source for a later release. Reduced motion skips transitions, and vertical touch gestures scroll the collection. Left/up arrow keys select the previous bike; right/down select the next. These shortcuts leave open dialogs and editable fields alone.
 
-Each bike has a title-case tagline rendered uppercase in CSS, anchored above its details. Story links appear only for the Solo, Wild FS, Roadlite and Ammo, which have dedicated published stories. Unpublished and general collection pages are not used as individual bike stories.
+Each bike has a title-case tagline rendered uppercase in CSS, anchored above its details. Individual story links are optional catalogue entries and are currently disabled. When enabled, use dedicated published stories, rather than unpublished or general collection pages.
 
 ## Checks
 

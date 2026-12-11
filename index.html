@@ -64,80 +64,84 @@
         data-loading="false"
       >
         <div class="atmosphere" aria-hidden="true"></div>
-        <header class="header">
-          <a class="wordmark" href="#" aria-label="MyBikes"
-            ><span class="wordmark-my">My</span>Bikes<span class="wordmark-dot"
-              >.</span
-            ></a
-          >
-          <span class="header-caption"
-            >A personal collection<br /><span
-              >by <a href="https://www.trovster.com">Trevor Morris</a></span
-            ></span
-          >
-          <div class="header-actions">
-            <button
-              class="text-button collection-button"
-              id="open-collection"
-              type="button"
-              aria-haspopup="dialog"
+        <div class="stage-artwork">
+          <header class="header">
+            <a class="wordmark" href="#" aria-label="MyBikes"
+              ><span class="wordmark-my">My</span>Bikes<span
+                class="wordmark-dot"
+                >.</span
+              ></a
             >
-              <svg
-                class="icon grid-icon"
-                data-icon="collection"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              ></svg
-              ><span>The Collection</span>
-            </button>
-            <button
-              class="about-button"
-              id="open-about"
-              type="button"
-              aria-haspopup="dialog"
-              aria-label="About this collection"
+            <span class="header-caption"
+              >A personal collection<br /><span
+                >by <a href="https://www.trovster.com">Trevor Morris</a></span
+              ></span
             >
-              <svg
-                class="icon"
-                data-icon="info"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              ></svg>
-            </button>
-          </div>
-        </header>
+            <div class="header-actions">
+              <button
+                class="text-button collection-button"
+                id="open-collection"
+                type="button"
+                aria-haspopup="dialog"
+              >
+                <svg
+                  class="icon grid-icon"
+                  data-icon="collection"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                ></svg
+                ><span>The Collection</span>
+              </button>
+              <button
+                class="about-button"
+                id="open-about"
+                type="button"
+                aria-haspopup="dialog"
+                aria-label="About this collection"
+              >
+                <svg
+                  class="icon"
+                  data-icon="info"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                ></svg>
+              </button>
+            </div>
+          </header>
 
-        <div class="chapter-label">
-          <span class="small-rule" aria-hidden="true"></span
-          ><span id="chapter-label">00 — The Collection</span>
+          <div class="chapter-label">
+            <span class="small-rule" aria-hidden="true"></span
+            ><span id="chapter-label">00 — The Collection</span>
+          </div>
+          <div class="title-wrap" aria-hidden="true">
+            <span class="brand" id="brand">Santa Cruz</span>
+            <div class="display-title" id="display-title">Solo</div>
+          </div>
+          <div class="floor" aria-hidden="true">
+            <div class="floor-rings"></div>
+            <div class="floor-line"></div>
+          </div>
+
+          <div
+            class="bike-stage"
+            id="bike-stage"
+            role="group"
+            aria-label="Bike illustration"
+          >
+            <img
+              class="bike-image"
+              id="bike-image"
+              src="/bikes/santa-cruz-solo.webp"
+              width="1600"
+              height="980"
+              alt="Orange Santa Cruz Solo bicycle illustration"
+              fetchpriority="high"
+            />
+          </div>
         </div>
-        <div class="title-wrap" aria-hidden="true">
-          <span class="brand" id="brand">Santa Cruz</span>
-          <div class="display-title" id="display-title">Solo</div>
-        </div>
+
         <div class="side-note" id="side-note" aria-hidden="true">
           Two Wheels. A Thousand Trails.
-        </div>
-        <div class="floor" aria-hidden="true">
-          <div class="floor-rings"></div>
-          <div class="floor-line"></div>
-        </div>
-
-        <div
-          class="bike-stage"
-          id="bike-stage"
-          role="group"
-          aria-label="Bike illustration"
-        >
-          <img
-            class="bike-image"
-            id="bike-image"
-            src="/bikes/santa-cruz-solo.webp"
-            width="1600"
-            height="980"
-            alt="Orange Santa Cruz Solo bicycle illustration"
-            fetchpriority="high"
-          />
         </div>
 
         <div class="bike-info" id="bike-details" tabindex="-1">
