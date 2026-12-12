@@ -18,6 +18,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link
       rel="preload"
       href="/fonts/barlow-condensed-extrabold.ttf"
@@ -70,6 +71,9 @@
     />
   </head>
   <body>
+    <div class="loader" aria-hidden="true">
+      <span class="loader-mark"><span>My</span>Bikes<span>.</span></span>
+    </div>
     <a class="skip-link" href="#bike-details">Skip to bike details</a>
     <main class="showroom" id="showroom">
       <div class="stage" id="stage">
@@ -241,6 +245,7 @@
     <dialog
       class="collection-dialog"
       id="collection-dialog"
+      tabindex="-1"
       aria-labelledby="collection-title"
     >
       <div class="dialog-header">
@@ -264,6 +269,7 @@
     <dialog
       class="about-dialog"
       id="about-dialog"
+      tabindex="-1"
       aria-labelledby="about-title"
     >
       <div class="dialog-header">

@@ -60,6 +60,8 @@
     "public/icon-192.png",
     "public/icon-512.png",
     "public/og-image.png",
-    "public/robots.txt"
+    "public/robots.txt",
+    "public/site.webmanifest",
+    "public/sw.js"
   ]
 }

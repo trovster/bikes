@@ -540,6 +540,8 @@ dialog {
   max-height: 88svh;
   overscroll-behavior: contain;
   width: min(1000px, 92vw);
+  /* Dialogs take focus themselves (autofocus), so no ring lands on close. */
+  outline: none;
 }
 dialog::backdrop {
   background: #080a08bb;
@@ -648,6 +650,10 @@ body:has(dialog[open]) {
 }
 .about-dialog .story-link {
   font-size: 13px;
+  color: var(--accent);
+}
+.about-dialog .story-link:hover {
+  color: #fff;
 }
 .noscript-note {
   position: fixed;
@@ -1157,5 +1163,70 @@ body:has(dialog[open]) {
   }
   .stage-footer {
     padding-top: 8px;
+  }
+}
+
+/* Home-screen web app: a loading screen until the first bike paints. */
+.loader {
+  display: none;
+}
+@media (display-mode: standalone) {
+  .loader {
+    position: fixed;
+    z-index: 200;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--background);
+    transition:
+      opacity 0.4s,
+      visibility 0.4s;
+  }
+  .loader-mark {
+    font-family:
+      Barlow Condensed,
+      Impact,
+      sans-serif;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 48px;
+    animation: loader-pulse 1.2s ease-in-out infinite alternate;
+  }
+  .loader-mark span {
+    color: var(--accent);
+  }
+  [data-loaded] .loader {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes loader-pulse {
+  to {
+    opacity: 0.4;
+  }
+}
+/* No browser toolbar below: centre the title and bike between the chapter
+   label and the details, with the bike sitting lower against the title. */
+@media (display-mode: standalone) and (max-width: 650px) and (min-height: 700px) {
+  .stage-artwork {
+    --middle: calc(
+      (
+          120px + 100% - var(--details-bottom) - var(--details-height, 150px) -
+            16px
+        ) /
+        2
+    );
+    --bike-top: calc(var(--middle) + 8px - 20vw);
+  }
+  .bike-stage {
+    inset: var(--bike-top) 1% auto;
+    height: 60vw;
+  }
+  .title-wrap {
+    inset: auto 4% calc(100% - var(--bike-top) - 10vw);
+  }
+  .floor {
+    top: calc(var(--bike-top) + 33vw);
+    height: 38vw;
   }
 }

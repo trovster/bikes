@@ -118,8 +118,10 @@ function renderBike(animate = true) {
       if (active) button.setAttribute("aria-current", "true");
       else button.removeAttribute("aria-current");
     });
-  if (location.hash !== `#${bike.id}`)
-    history.replaceState(null, "", `#${bike.id}`);
+  // The first bike lives at the bare URL, so bookmarks and home-screen web apps start at "/".
+  const hash = state.index ? `#${bike.id}` : "";
+  if (location.hash !== hash)
+    history.replaceState(null, "", hash || location.pathname + location.search);
   // Web Animations restart without forcing a reflow; transform/opacity stay on the compositor.
   if (animate && !motion.matches) {
     image.animate(
@@ -190,10 +192,12 @@ on(document.querySelector<HTMLElement>(".skip-link")!, "click", (event) => {
 });
 on(element("open-collection"), "click", () => {
   collection.showModal();
+  collection.focus(); // the dialog, not its close button
   fitTitles();
 });
 on(element("open-about"), "click", () => {
   about.showModal();
+  about.focus();
 });
 for (const dialog of [collection, about]) {
   on(dialog.querySelector<HTMLElement>("[data-close]")!, "click", () =>
@@ -305,6 +309,12 @@ history.scrollRestoration = "manual";
 navigate(state.index, false);
 stage.dataset.ready = "true";
 void document.fonts.ready.then(fitTitles);
+// The web-app loading screen (CSS, standalone only) lifts once the first bike can paint.
+void Promise.all([image.decode(), document.fonts.ready])
+  .catch(() => {})
+  .then(() => (document.documentElement.dataset.loaded = "true"));
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  void navigator.serviceWorker.register("/sw.js");
 document.fonts.addEventListener("loadingdone", fitTitles, {
   signal: events.signal,
 });

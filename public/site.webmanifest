@@ -1,0 +1,15 @@
+{
+  "name": "MyBikes — A personal collection by Trevor Morris",
+  "short_name": "MyBikes",
+  "description": "Explore Trevor Morris’s personal collection, from mountain trails to the road, one bike at a time.",
+  "lang": "en-GB",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#111211",
+  "theme_color": "#111211",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
