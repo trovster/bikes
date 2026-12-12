@@ -788,8 +788,10 @@ body:has(dialog[open]) {
     height: 23px;
     font-size: 13px;
   }
+  /* Tucked under the logo, level with the home-screen app's 70px (which
+     starts under the status bar). */
   .stage {
-    --label-top: 105px;
+    --label-top: 78px;
   }
   .chapter-label {
     top: var(--label-top);
@@ -990,9 +992,6 @@ body:has(dialog[open]) {
   }
   .bike-info h2 {
     font-size: 17px;
-  }
-  .stage {
-    --label-top: 92px;
   }
   .header {
     height: 75px;
