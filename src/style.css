@@ -1171,6 +1171,12 @@ body:has(dialog[open]) {
   display: none;
 }
 @media (display-mode: standalone) {
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
   .loader {
     position: fixed;
     z-index: 200;
@@ -1207,6 +1213,11 @@ body:has(dialog[open]) {
 }
 /* No browser toolbar below: centre the title and bike between the chapter
    label and the details, with the bike sitting lower against the title. */
+@media (display-mode: standalone) and (max-width: 650px) {
+  .chapter-label {
+    top: 75px;
+  }
+}
 @media (display-mode: standalone) and (max-width: 650px) and (min-height: 700px) {
   .stage-artwork {
     --middle: calc(
