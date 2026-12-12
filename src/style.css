@@ -788,8 +788,11 @@ body:has(dialog[open]) {
     height: 23px;
     font-size: 13px;
   }
+  .stage {
+    --label-top: 105px;
+  }
   .chapter-label {
-    top: 105px;
+    top: var(--label-top);
     left: 6%;
     font-size: 8px;
     letter-spacing: 1.6px;
@@ -988,8 +991,8 @@ body:has(dialog[open]) {
   .bike-info h2 {
     font-size: 17px;
   }
-  .chapter-label {
-    top: 92px;
+  .stage {
+    --label-top: 92px;
   }
   .header {
     height: 75px;
@@ -1211,16 +1214,12 @@ body:has(dialog[open]) {
     opacity: 0.4;
   }
 }
-/* No browser toolbar below: centre the title and bike between the chapter
-   label and the details, with the bike sitting lower against the title. */
-@media (display-mode: standalone) and (max-width: 650px) {
-  .chapter-label {
-    top: 70px;
-  }
-  /* The tagline reads across, under the chapter label's text. */
+/* Phones tall enough to centre the artwork (below): the tagline reads
+   across, under the chapter label's text. */
+@media (max-width: 650px) and (min-height: 600px) {
   .side-note {
     display: block;
-    top: 88px;
+    top: calc(var(--label-top) + 18px);
     bottom: auto;
     left: calc(6% + 33px);
     writing-mode: horizontal-tb;
@@ -1228,12 +1227,21 @@ body:has(dialog[open]) {
     white-space: nowrap;
   }
 }
-@media (display-mode: standalone) and (max-width: 650px) and (min-height: 700px) {
+/* No browser toolbar: the chapter label sits higher. */
+@media (display-mode: standalone) and (max-width: 650px) {
+  .stage {
+    --label-top: 70px;
+  }
+}
+/* Phones: centre the title and bike between the tagline and the details,
+   with the bike sitting lower against the title. 100% is the stable (svh)
+   artboard, so nothing moves as Safari's toolbar collapses. */
+@media (max-width: 650px) and (min-height: 600px) {
   .stage-artwork {
     --middle: calc(
       (
-          120px + 100% - var(--details-bottom) - var(--details-height, 150px) -
-            16px
+          var(--label-top) + 50px + 100% - var(--details-bottom) -
+            var(--details-height, 150px) - 16px
         ) /
         2
     );
