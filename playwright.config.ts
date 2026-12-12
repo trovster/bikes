@@ -2,7 +2,9 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests/browser",
-  timeout: 30_000,
+  // CI renders in software: walking every bike (each a frame and two wheel
+  // layers, plus neighbours) and its context setup outlast 30s there.
+  timeout: process.env.CI ? 90_000 : 30_000,
   fullyParallel: false,
   workers: 1,
   reporter: "list",
