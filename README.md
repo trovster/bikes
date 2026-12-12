@@ -2,10 +2,6 @@
 
 A personal bike collection by Trevor Morris. Twelve illustrated bikes on a shared, scroll-driven stage, with a dark showroom, oversized coloured typography and per-bike editorial details.
 
-Local development: <https://bikes.trovster.test/>.
-Production target: <https://bikes.trovster.com/>.
-Repository: [trovster/bikes](https://github.com/trovster/bikes).
-
 ## Development
 
 Requires Node 24+; `.nvmrc` pins Node 24, matching the neighbouring Laceby project.

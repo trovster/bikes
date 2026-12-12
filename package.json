@@ -30,13 +30,11 @@
     "test:browser": "playwright test"
   },
   "dependencies": {
-    "@hugeicons/core-free-icons": "4.4.0",
-    "three": "0.187.0"
+    "@hugeicons/core-free-icons": "4.4.0"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",
     "@types/node": "24.19.4",
-    "@types/three": "0.187.0",
     "sharp": "0.35.6",
     "typescript": "7.0.2",
     "vite": "8.3.5"

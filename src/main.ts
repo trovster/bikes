@@ -26,11 +26,7 @@ const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const number = (i: number) => String(i + 1).padStart(2, "0");
 const hashIndex = () =>
   bikes.findIndex((bike) => `#${bike.id}` === location.hash);
-let state: ShowroomState = {
-  index: Math.max(0, hashIndex()),
-  mode: "illustration",
-  explosion: 0,
-};
+let state: ShowroomState = { index: Math.max(0, hashIndex()) };
 let scrollFrame = 0;
 const events = new AbortController();
 const on = <K extends keyof HTMLElementEventMap>(

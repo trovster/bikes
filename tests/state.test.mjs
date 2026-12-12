@@ -2,42 +2,22 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { nearestChapter, updateState } from "../src/state.ts";
 
-test("bike navigation clamps at either end, preserves display mode and clears explosion", () => {
-  const previous = { index: 2, mode: "prototype", explosion: 0.8 };
+test("bike navigation clamps at either end and ignores the current or invalid chapter", () => {
+  const previous = { index: 2 };
   assert.deepEqual(updateState(previous, { type: "select", index: 99 }, 12), {
     index: 11,
-    mode: "prototype",
-    explosion: 0,
   });
   assert.deepEqual(updateState(previous, { type: "select", index: -1 }, 12), {
     index: 0,
-    mode: "prototype",
-    explosion: 0,
+  });
+  assert.deepEqual(updateState(previous, { type: "select", index: NaN }, 12), {
+    index: 0,
   });
   assert.equal(
     updateState(previous, { type: "select", index: 2 }, 12),
     previous,
-    "scrolling inside the same chapter must not reset the explosion",
+    "scrolling inside the same chapter must not re-render the bike",
   );
-});
-
-test("changing display mode clears explosion and invalid slider input remains bounded", () => {
-  const state = { index: 4, mode: "prototype", explosion: 1 };
-  assert.deepEqual(
-    updateState(state, { type: "mode", mode: "illustration" }, 12),
-    { index: 4, mode: "illustration", explosion: 0 },
-  );
-  for (const [amount, expected] of [
-    [NaN, 0],
-    [Infinity, 0],
-    [-1, 0],
-    [0.47, 0.47],
-    [2, 1],
-  ])
-    assert.equal(
-      updateState(state, { type: "explode", amount }, 12).explosion,
-      expected,
-    );
 });
 
 test("native scroll selects the nearest real chapter, including resized and short viewports", () => {

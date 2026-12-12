@@ -114,11 +114,7 @@ test("wordmark, Hugeicons and simplified modal content", async ({ page }) => {
     "font-family",
     /Barlow Condensed/,
   );
-  await expect(
-    page.locator(
-      ".wordmark svg, .mode-switch, .interaction-hint, canvas, .floor-mark",
-    ),
-  ).toHaveCount(0);
+  await expect(page.locator(".wordmark svg, canvas")).toHaveCount(0);
   const accent = await page
     .locator("#current-number")
     .evaluate((el) => getComputedStyle(el).color);
