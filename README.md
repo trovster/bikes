@@ -71,7 +71,7 @@ npm run prepare:images -- /absolute/path/to/bikes
 
 `npm run branding` generates stacked MY / BIKES browser icons (16, 32, 48, 192 and 512 px), a multi-size ICO, an opaque 180 px Apple touch icon and a four-bike social preview on a plain black background, with no logo or text. Icon lettering is outlined directly from the bundled Barlow Condensed font, avoiding system-font fallback. `prepare:images` also calls it. All prepared outputs are committed, so ordinary builds require no sibling checkout, image source files, remote image service or model service. Runtime images, fonts and other public files must be listed in `tools/public-assets.json`.
 
-`npm run cards` renders a square 1000 × 1000 PNG card of each bike on the showroom stage, without the interface, into ignored `shots/cards/` (or the folder given after `--`). It screenshots the running site, Flock by default or `BIKES_BASE_URL`, so the cards follow the current design.
+`npm run cards` renders a square 1000 × 1000 PNG card of each bike on the showroom stage, without the interface, plus a `-text` copy in `text/` with its category below the bike, into ignored `shots/cards/` (or the folder given after `--`). It screenshots the running site, Flock by default or `BIKES_BASE_URL`, so the cards follow the current design.
 
 Social metadata uses an absolute HTTPS image URL with a version query, explicit PNG type and 1200 × 630 dimensions. Bump the image version in `index.html` when changing the preview to refresh cached image fetches. Slack also caches the shared page; after deployment, allow its cache to expire or share a fresh page query such as `/?preview=2` to request a new unfurl.
 
