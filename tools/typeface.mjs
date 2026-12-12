@@ -77,11 +77,21 @@ export async function loadTypeface(file) {
     const advance = data.readUInt16BE(
       tables.get("hmtx") + Math.min(index, metricCount - 1) * 4,
     );
-    const result = { advance, path: "", drawing: "", bottom: 0, top: 0 };
+    const result = {
+      advance,
+      path: "",
+      drawing: "",
+      bottom: 0,
+      top: 0,
+      left: 0,
+      right: 0,
+    };
     if (relative !== next) {
       const base = tables.get("glyf") + relative;
       const count = data.readInt16BE(base);
+      result.left = data.readInt16BE(base + 2);
       result.bottom = data.readInt16BE(base + 4);
+      result.right = data.readInt16BE(base + 6);
       result.top = data.readInt16BE(base + 8);
       if (count < 0) {
         let cursor = base + 10,
@@ -175,7 +185,7 @@ export async function loadTypeface(file) {
               ? contour.slice(0, -1)
               : contour;
           let outline = `M${start.x} ${start.y}`;
-          for (let i = 0; i < rest.length; ) {
+          for (let i = 0; i < rest.length;) {
             const point = rest[i];
             if (point.on) {
               outline += `L${point.x} ${point.y}`;
@@ -206,16 +216,23 @@ export async function loadTypeface(file) {
       let width = 0,
         bottom = 0,
         top = 0,
+        left = Infinity,
+        right = -Infinity,
         paths = "";
       [...text].forEach((character, i) => {
         const item = glyph(character);
+        if (item.drawing) {
+          left = Math.min(left, width + item.left);
+          right = Math.max(right, width + item.right);
+        }
         if (item.drawing)
           paths += `<g fill="${colour(i)}" transform="translate(${width} 0)">${item.drawing}</g>`;
         width += item.advance;
         bottom = Math.min(bottom, item.bottom);
         top = Math.max(top, item.top);
       });
-      return { width, bottom, top, height: top - bottom, paths };
+      // left/right: the ink bounds, without side bearings.
+      return { width, bottom, top, height: top - bottom, left, right, paths };
     },
   };
 }
