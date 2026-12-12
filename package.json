@@ -26,6 +26,7 @@
     "audit": "node tools/audit-public.mjs",
     "prepare:images": "node tools/prepare-images.mjs",
     "branding": "node tools/render-branding.mjs",
+    "cards": "node tools/render-cards.mjs",
     "test:browser": "playwright test"
   },
   "dependencies": {
