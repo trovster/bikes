@@ -268,6 +268,9 @@ window.addEventListener(
 );
 // Horizontal touch swipes step through bikes; vertical ones stay native scrolling
 // (touch-action: pan-y cancels the pointer as soon as the browser scrolls).
+// The home-screen app turns native scrolling off (touch-action: none), so a
+// vertical swipe pages exactly one bike, however hard it is flicked.
+const standalone = matchMedia("(display-mode: standalone)");
 let swipe: { id: number; x: number; y: number } | undefined;
 on(stage, "pointerdown", (event) => {
   if (event.pointerType === "touch" && event.isPrimary)
@@ -281,6 +284,12 @@ on(stage, "pointerup", (event) => {
   swipe = undefined;
   if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5)
     navigate(state.index + Math.sign(dx));
+  else if (
+    standalone.matches &&
+    Math.abs(dy) > 40 &&
+    Math.abs(dy) > Math.abs(dx) * 1.5
+  )
+    navigate(state.index - Math.sign(dy));
 });
 // Safari fires resize as its toolbars collapse mid-scroll: only a width change
 // re-fits the titles, and only a changed chapter height (svh) moves the scroll.
