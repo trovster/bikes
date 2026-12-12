@@ -289,7 +289,8 @@ let chapterHeight = chapters[0].getBoundingClientRect().height;
 window.addEventListener(
   "resize",
   () => {
-    if (innerWidth !== viewportWidth) {
+    const widthChanged = innerWidth !== viewportWidth;
+    if (widthChanged) {
       viewportWidth = innerWidth;
       fitTitles();
     }
@@ -297,7 +298,10 @@ window.addEventListener(
     if (Math.abs(nextHeight - chapterHeight) > 1) {
       chapterHeight = nextHeight;
       measureChapters();
-      navigate(state.index, false);
+      // Realign only on rotation/window resizes. A home-screen web app launches
+      // with svh a status bar short and corrects it on the first touch: snapping
+      // back then would pin every scroll to the current bike.
+      if (widthChanged) navigate(state.index, false);
     }
   },
   { signal: events.signal },
