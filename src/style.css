@@ -244,7 +244,7 @@ svg {
 .chapter-label {
   position: absolute;
   z-index: 3;
-  top: 145px;
+  top: 92px;
   left: 4.2%;
   display: flex;
   align-items: center;
@@ -688,7 +688,7 @@ body:has(dialog[open]) {
     height: 130px;
   }
   .chapter-label {
-    top: 160px;
+    top: 126px;
   }
   .bike-info {
     max-width: 370px;
@@ -725,7 +725,7 @@ body:has(dialog[open]) {
     height: 90px;
   }
   .chapter-label {
-    top: 112px;
+    top: 92px;
   }
   .title-wrap {
     top: 23%;
@@ -1235,14 +1235,14 @@ body:has(dialog[open]) {
 }
 /* Phones: centre the title and bike between the tagline and the details,
    with the bike sitting lower against the title. 100% is the stable (svh)
-   artboard, so nothing moves as Safari's toolbar collapses. */
+   artboard, so nothing moves as Safari's toolbar collapses. The details get a
+   fixed allowance (not their measured height, which changes with each
+   description) and the bike sits on the bottom of its box, so the floor, bike
+   and title hold the same place for every bike. */
 @media (max-width: 650px) and (min-height: 600px) {
   .stage-artwork {
     --middle: calc(
-      (
-          var(--label-top) + 50px + 100% - var(--details-bottom) -
-            var(--details-height, 150px) - 16px
-        ) /
+      (var(--label-top) + 50px + 100% - var(--details-bottom) - 115px - 16px) /
         2
     );
     --bike-top: calc(var(--middle) + 8px - 20vw);
@@ -1250,6 +1250,7 @@ body:has(dialog[open]) {
   .bike-stage {
     inset: var(--bike-top) 1% auto;
     height: 60vw;
+    align-items: flex-end;
   }
   .title-wrap {
     inset: auto 4% calc(100% - var(--bike-top) - 10vw);
