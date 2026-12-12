@@ -980,10 +980,6 @@ body:has(dialog[open]) {
   .bike-stage {
     inset: 25% 4% 45%;
   }
-  .bike-info p {
-    font-size: 9px;
-    max-width: 245px;
-  }
   .bike-info h2 {
     font-size: 17px;
   }
