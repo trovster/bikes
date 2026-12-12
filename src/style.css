@@ -1217,15 +1217,18 @@ body:has(dialog[open]) {
   .chapter-label {
     top: 70px;
   }
-}
-@media (display-mode: standalone) and (max-width: 650px) and (min-height: 700px) {
-  /* The vertical tagline hangs straight down from the chapter label. */
+  /* The tagline reads across, under the chapter label's text. */
   .side-note {
     display: block;
-    top: 92px;
+    top: 88px;
     bottom: auto;
-    left: 6%;
+    left: calc(6% + 33px);
+    writing-mode: horizontal-tb;
+    transform: none;
+    white-space: nowrap;
   }
+}
+@media (display-mode: standalone) and (max-width: 650px) and (min-height: 700px) {
   .stage-artwork {
     --middle: calc(
       (
@@ -1240,9 +1243,8 @@ body:has(dialog[open]) {
     inset: var(--bike-top) 1% auto;
     height: 60vw;
   }
-  /* Narrower on both sides so long names start clear of the side note. */
   .title-wrap {
-    inset: auto 10% calc(100% - var(--bike-top) - 10vw);
+    inset: auto 4% calc(100% - var(--bike-top) - 10vw);
   }
   .floor {
     top: calc(var(--bike-top) + 33vw);
