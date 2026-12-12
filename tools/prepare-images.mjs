@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import { bikes } from "../src/bikes.ts";
+import { bikes, imageWidths } from "../src/bikes.ts";
 
 // These registrations come from the original bike carousel's per-bike CSS.
 const registration = {
@@ -70,11 +70,16 @@ for (const bike of bikes) {
     .toBuffer();
   // Sharp resizes its input before compositing, regardless of call order. Start
   // a second pipeline so sprite registration is preserved before downsampling.
-  await sharp(composite)
-    .resize({ width: 1600 })
-    .webp({ quality: 90, effort: 6 })
-    .toFile(out);
-  console.log(`${bike.id}: ${Math.round((await fs.stat(out)).size / 1024)} KB`);
+  for (const size of [...imageWidths, 1600]) {
+    const file = size === 1600 ? out : out.replace(".webp", `-${size}.webp`);
+    await sharp(composite)
+      .resize({ width: size })
+      .webp({ quality: size === 1600 ? 90 : 82, effort: 6 })
+      .toFile(file);
+    console.log(
+      `${path.basename(file)}: ${Math.round((await fs.stat(file)).size / 1024)} KB`,
+    );
+  }
 }
 
 // Ordinary builds use the committed images and never need the source collection.

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
 import { stat } from "node:fs/promises";
-import { bikes, bikeImage } from "../src/bikes.ts";
+import { bikes, bikeImage, bikeSrcset, imageWidths } from "../src/bikes.ts";
 
 test("all twelve bike placeholders are independent, transparent, web-sized images", async () => {
   assert.equal(bikes.length, 12);
@@ -44,5 +44,25 @@ test("all twelve bike placeholders are independent, transparent, web-sized image
         `${bike.id} must have transparent margins on every side, without clipped wheels`,
       );
     }
+  }
+});
+
+test("each bike has smaller srcset copies at their stated widths", async () => {
+  for (const bike of bikes) {
+    let previous = 0;
+    for (const width of imageWidths) {
+      const file = new URL(
+        `../public/bikes/${bike.id}-${width}.webp`,
+        import.meta.url,
+      ).pathname;
+      const info = await sharp(file).metadata();
+      assert.equal(info.format, "webp");
+      assert.equal(info.width, width, `${bike.id}-${width}`);
+      assert.equal(info.hasAlpha, true);
+      const { size } = await stat(file);
+      assert.ok(size > previous, `${bike.id}-${width} must grow with width`);
+      previous = size;
+    }
+    assert.match(bikeSrcset(bike), new RegExp(`${bike.id}-400\\.webp 400w`));
   }
 });

@@ -163,4 +163,11 @@ export const bikes: readonly Bike[] = [
 ];
 
 export const bikeImage = (bike: Bike) => `/bikes/${bike.id}.webp`;
+// Smaller copies made by tools/prepare-images.mjs; the 1600px original is the largest.
+export const imageWidths = [400, 800, 1200] as const;
+export const bikeSrcset = (bike: Bike) =>
+  [
+    ...imageWidths.map((w) => `/bikes/${bike.id}-${w}.webp ${w}w`),
+    `${bikeImage(bike)} 1600w`,
+  ].join(", ");
 export const bikeName = (bike: Bike) => `${bike.brand} ${bike.model}`;

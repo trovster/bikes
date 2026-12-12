@@ -108,6 +108,8 @@ svg {
   overflow: hidden;
   isolation: isolate;
   background: #111211;
+  /* Horizontal swipes navigate (main.ts); vertical pans stay native. */
+  touch-action: pan-y pinch-zoom;
 }
 .stage-artwork {
   position: absolute;
@@ -132,13 +134,13 @@ svg {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(
+  background:
+    radial-gradient(
       ellipse at 50% 58%,
       color-mix(in srgb, var(--accent) 8%, transparent),
       transparent 57%
     ),
     radial-gradient(ellipse at 50% 100%, #262823 0%, transparent 62%);
-  transition: background 0.6s;
 }
 .atmosphere:after {
   content: "";
@@ -226,13 +228,6 @@ svg {
   font-size: 22px;
   line-height: 1;
   color: #aaa99f;
-}
-.count-badge {
-  padding: 4px 5px;
-  font-size: 9px;
-  background: #ffffff0a;
-  border: 1px solid var(--line);
-  color: #a8aa9f;
 }
 .about-button {
   display: grid;
@@ -357,19 +352,6 @@ svg {
   height: 1px;
   background: linear-gradient(90deg, transparent, #ffffff0c, transparent);
 }
-.floor-mark {
-  position: absolute;
-  top: 53%;
-  font-size: 12px;
-  font-weight: 300;
-  color: #51544a;
-}
-.floor-mark-left {
-  left: 5%;
-}
-.floor-mark-right {
-  right: 5%;
-}
 .bike-stage {
   position: absolute;
   z-index: 2;
@@ -385,35 +367,9 @@ svg {
   height: 100%;
   object-fit: contain;
   filter: drop-shadow(0 23px 15px #0009);
-  transition:
-    opacity 0.22s,
-    transform 0.4s;
-}
-.stage.is-changing .bike-image {
-  animation: bike-arrive 0.55s both;
-}
-.stage.is-changing .bike-info {
-  animation: copy-arrive 0.4s both;
-}
-@keyframes bike-arrive {
-  from {
-    opacity: 0;
-    transform: translateX(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-@keyframes copy-arrive {
-  from {
-    opacity: 0.2;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  /* Keep the image (and its costly shadow) on its own GPU layer so the
+     arrival animation composites instead of repainting the stage. */
+  will-change: transform, opacity;
 }
 .bike-info {
   position: absolute;
@@ -728,8 +684,6 @@ body:has(dialog[open]) {
   .story-link {
     font-size: 11px;
   }
-  .navigation {
-  }
   .display-title {
     font-size: 28vw;
     max-height: 37vh;
@@ -769,13 +723,10 @@ body:has(dialog[open]) {
   .bike-info p {
     max-width: 250px;
   }
-  .navigation {
-  }
   .floor {
     top: 59%;
   }
   .side-note {
-    text-transform: uppercase;
     display: none;
   }
   .footer-note {
@@ -795,10 +746,6 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 650px) {
-  .stage,
-  .chapter {
-    min-height: 0;
-  }
   .header {
     padding: 0 6%;
     height: 85px;
@@ -858,12 +805,6 @@ body:has(dialog[open]) {
   }
   .floor-rings {
     inset: 5% 6% 10%;
-  }
-  .floor-mark-left {
-    left: 6%;
-  }
-  .floor-mark-right {
-    right: 6%;
   }
   .bike-info {
     left: 6%;
@@ -958,9 +899,6 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 380px) {
-  .count-badge {
-    display: none;
-  }
   .chapter-track {
     gap: 3px;
   }
@@ -978,10 +916,6 @@ body:has(dialog[open]) {
   }
 }
 @media (max-height: 650px) and (min-width: 651px) {
-  .stage,
-  .chapter {
-    min-height: 0;
-  }
   .header {
     height: 70px;
   }
@@ -1017,8 +951,6 @@ body:has(dialog[open]) {
   .story-link {
     font-size: 8px;
     margin-top: 8px;
-  }
-  .navigation {
   }
   .stage-footer {
     bottom: 17px;
@@ -1078,9 +1010,6 @@ body:has(dialog[open]) {
 .grid-icon {
   width: 15px;
   height: 15px;
-}
-.count-badge {
-  margin-left: 4px;
 }
 .story-link .icon {
   width: 15px;

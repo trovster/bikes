@@ -389,6 +389,31 @@ test("capture desktop, mobile, collection and about layouts", async ({
   }
 });
 
+test("phones and the collection load the smaller image copies", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    ignoreHTTPSErrors: true,
+  });
+  const page = await context.newPage();
+  await page.goto(test.info().project.use.baseURL!);
+  await settle(page);
+  expect(
+    await page
+      .locator("#bike-image")
+      .evaluate((image: HTMLImageElement) => image.currentSrc),
+  ).toMatch(/santa-cruz-solo-800\.webp$/);
+  await page.locator("#open-collection").click();
+  const card = page.locator(".collection-card img").last();
+  await card.evaluate((image: HTMLImageElement) => image.decode());
+  expect(
+    await card.evaluate((image: HTMLImageElement) => image.currentSrc),
+  ).toMatch(/-400\.webp$/);
+  await context.close();
+});
+
 test.describe("touch navigation", () => {
   test.use({
     hasTouch: true,
@@ -418,6 +443,33 @@ test.describe("touch navigation", () => {
     await expect
       .poll(() => page.locator("#stage").getAttribute("data-index"))
       .not.toBe("0");
+    await session.detach();
+  });
+  test("horizontal swipes step to the next and previous bike", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const session = await page.context().newCDPSession(page);
+    const swipe = async (from: number, to: number) => {
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x: from, y: 500 }],
+      });
+      for (let i = 1; i <= 6; i++)
+        await session.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [{ x: from + ((to - from) * i) / 6, y: 500 }],
+        });
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+    };
+    await swipe(60, 330);
+    await expect(page.locator("#stage")).toHaveAttribute("data-index", "1");
+    await swipe(330, 60);
+    await expect(page.locator("#stage")).toHaveAttribute("data-index", "0");
     await session.detach();
   });
 });

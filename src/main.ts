@@ -1,5 +1,5 @@
 import "./style.css";
-import { bikes, bikeImage, bikeName } from "./bikes.ts";
+import { bikes, bikeImage, bikeName, bikeSrcset } from "./bikes.ts";
 import { nearestChapter, updateState, type ShowroomState } from "./state.ts";
 import { mountIcons } from "./icons.ts";
 
@@ -26,7 +26,6 @@ let state: ShowroomState = {
   explosion: 0,
 };
 let scrollFrame = 0;
-let initialScroll = true;
 const events = new AbortController();
 const on = <K extends keyof HTMLElementEventMap>(
   el: HTMLElement,
@@ -38,24 +37,31 @@ element("chapters").innerHTML = bikes
   .map((bike) => `<div class="chapter" id="${bike.id}"></div>`)
   .join("");
 const chapters = [...document.querySelectorAll<HTMLElement>(".chapter")];
+// Chapter offsets only change on resize: cache them so scrolling never forces layout.
+let chapterTops: number[] = [];
+const measureChapters = () =>
+  (chapterTops = chapters.map(
+    (chapter) => chapter.getBoundingClientRect().top + window.scrollY,
+  ));
+const sameName = (bike: (typeof bikes)[number]) =>
+  bikes.filter((other) => bikeName(other) === bikeName(bike)).length > 1;
 element("chapter-track").innerHTML = bikes
   .map(
     (bike, i) =>
-      `<button type="button" class="chapter-dot" data-bike="${i}" aria-label="Show ${bikeName(bike)}${bike.id.includes("lapierre") ? `, ${bike.category.split(" / ")[1]}` : ""}" title="${bikeName(bike)}"></button>`,
+      `<button type="button" class="chapter-dot" data-bike="${i}" aria-label="Show ${bikeName(bike)}${sameName(bike) ? `, ${bike.category.split(" / ")[1]}` : ""}" title="${bikeName(bike)}"></button>`,
   )
   .join("");
 element("collection-grid").innerHTML = bikes
   .map(
     (bike, i) =>
-      `<button type="button" class="collection-card" data-bike="${i}" style="--bike-accent:${bike.accent}"><span class="card-number">${number(i)}</span><img src="${bikeImage(bike)}" width="1600" height="980" alt="" loading="lazy" /><span class="card-name">${bikeName(bike)}</span><span class="card-category">${bike.category}</span></button>`,
+      `<button type="button" class="collection-card" data-bike="${i}" style="--bike-accent:${bike.accent}"><span class="card-number">${number(i)}</span><img src="${bikeImage(bike)}" srcset="${bikeSrcset(bike)}" sizes="170px" width="1600" height="980" alt="" loading="lazy" decoding="async" /><span class="card-name">${bikeName(bike)}</span><span class="card-category">${bike.category}</span></button>`,
   )
   .join("");
 
 function navigate(index: number, smooth = true) {
   const next = Math.min(bikes.length - 1, Math.max(0, index));
-  const top = chapters[next].getBoundingClientRect().top + window.scrollY;
   window.scrollTo({
-    top,
+    top: chapterTops[next],
     behavior: smooth && !motion.matches ? "smooth" : "instant",
   });
   if (!smooth || motion.matches) select(next);
@@ -72,9 +78,8 @@ function renderBike(animate = true) {
   const bike = bikes[state.index];
   document.documentElement.style.setProperty("--accent", bike.accent);
   element("brand").textContent = bike.brand;
-  const title = element("display-title");
-  title.textContent = bike.model;
-  title.classList.toggle("is-long", bike.model.length >= 8);
+  displayTitle.textContent = bike.model;
+  displayTitle.classList.toggle("is-long", bike.model.length >= 8);
   element("bike-name").textContent = bikeName(bike);
   element("category").textContent = bike.category;
   element("headline").textContent = bike.headline;
@@ -98,9 +103,9 @@ function renderBike(animate = true) {
       : "Scroll to discover";
   element("announcement").textContent =
     `${state.index + 1} of ${bikes.length}: ${bikeName(bike)}. ${bike.category}.`;
+  image.srcset = bikeSrcset(bike);
   image.src = bikeImage(bike);
   image.alt = `${bikeName(bike)} bicycle illustration. ${bike.category}.`;
-  measureDetails();
   fitTitles();
   stage.dataset.index = String(state.index);
   previousButton.disabled = state.index === 0;
@@ -115,18 +120,26 @@ function renderBike(animate = true) {
     });
   if (location.hash !== `#${bike.id}`)
     history.replaceState(null, "", `#${bike.id}`);
+  // Web Animations restart without forcing a reflow; transform/opacity stay on the compositor.
   if (animate && !motion.matches) {
-    const target = stage;
-    target.classList.remove("is-changing");
-    void target.offsetWidth;
-    target.classList.add("is-changing");
+    image.animate(
+      { opacity: [0, 1], transform: ["translateX(24px)", "none"] },
+      { duration: 550, easing: "ease" },
+    );
+    details.animate(
+      { opacity: [0.2, 1], transform: ["translateY(6px)", "none"] },
+      { duration: 400, easing: "ease" },
+    );
   }
-  [state.index - 1, state.index + 1].forEach((i) => {
+  // Fetch and decode neighbours off the main thread so the next swap is instant.
+  for (const i of [state.index - 1, state.index + 1])
     if (bikes[i]) {
       const next = new Image();
+      next.sizes = image.sizes;
+      next.srcset = bikeSrcset(bikes[i]);
       next.src = bikeImage(bikes[i]);
+      next.decode().catch(() => {});
     }
-  });
 }
 
 function measureDetails() {
@@ -183,9 +196,9 @@ on(element("open-about"), "click", () => {
   about.showModal();
 });
 for (const dialog of [collection, about]) {
-  dialog
-    .querySelector<HTMLButtonElement>("[data-close]")!
-    .addEventListener("click", () => dialog.close(), { signal: events.signal });
+  on(dialog.querySelector<HTMLElement>("[data-close]")!, "click", () =>
+    dialog.close(),
+  );
   on(dialog, "click", (event) => {
     if (event.target !== dialog) return;
     const box = dialog.getBoundingClientRect();
@@ -233,13 +246,10 @@ window.addEventListener(
 window.addEventListener(
   "scroll",
   () => {
-    if (scrollFrame || initialScroll) return;
+    if (scrollFrame) return;
     scrollFrame = requestAnimationFrame(() => {
       scrollFrame = 0;
-      const tops = chapters.map(
-        (chapter) => chapter.getBoundingClientRect().top + window.scrollY,
-      );
-      select(nearestChapter(window.scrollY, tops));
+      select(nearestChapter(window.scrollY, chapterTops));
     });
   },
   { passive: true, signal: events.signal },
@@ -252,24 +262,47 @@ window.addEventListener(
   },
   { signal: events.signal },
 );
+// Horizontal touch swipes step through bikes; vertical ones stay native scrolling
+// (touch-action: pan-y cancels the pointer as soon as the browser scrolls).
+let swipe: { id: number; x: number; y: number } | undefined;
+on(stage, "pointerdown", (event) => {
+  if (event.pointerType === "touch" && event.isPrimary)
+    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+});
+on(stage, "pointercancel", () => (swipe = undefined));
+on(stage, "pointerup", (event) => {
+  if (!swipe || event.pointerId !== swipe.id) return;
+  const dx = event.clientX - swipe.x,
+    dy = event.clientY - swipe.y;
+  swipe = undefined;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5)
+    navigate(state.index + Math.sign(dx));
+});
+// Safari fires resize as its toolbars collapse mid-scroll: only a width change
+// re-fits the titles, and only a changed chapter height (svh) moves the scroll.
+let viewportWidth = innerWidth;
 let chapterHeight = chapters[0].getBoundingClientRect().height;
 window.addEventListener(
   "resize",
   () => {
-    fitTitles();
+    if (innerWidth !== viewportWidth) {
+      viewportWidth = innerWidth;
+      fitTitles();
+    }
     const nextHeight = chapters[0].getBoundingClientRect().height;
     if (Math.abs(nextHeight - chapterHeight) > 1) {
       chapterHeight = nextHeight;
+      measureChapters();
       navigate(state.index, false);
     }
   },
   { signal: events.signal },
 );
+measureChapters();
 renderBike(false);
 mountIcons();
 history.scrollRestoration = "manual";
 navigate(state.index, false);
-initialScroll = false;
 stage.dataset.ready = "true";
 void document.fonts.ready.then(fitTitles);
 document.fonts.addEventListener("loadingdone", fitTitles, {
