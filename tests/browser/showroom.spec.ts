@@ -302,7 +302,7 @@ test("Safari toolbar space fills without moving the artwork or changing chapter 
       scroll: scrollY,
       index: document.getElementById("stage")!.dataset.index,
       maxScroll: document.documentElement.scrollHeight - innerHeight,
-      artwork: [".header", ".title-wrap", "#bike-stage", ".floor"].map(
+      artwork: [".header", ".title-wrap", "#bike-stage", ".bike-floor"].map(
         (selector) => {
           const { x, y, width, height } = document
             .querySelector(selector)!

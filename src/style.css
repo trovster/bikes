@@ -305,53 +305,6 @@ svg {
   letter-spacing: 2px;
   color: #6c6f63;
 }
-.floor {
-  position: absolute;
-  z-index: 0;
-  top: 62%;
-  left: 10%;
-  width: 80%;
-  height: 24%;
-  pointer-events: none;
-}
-.floor:before {
-  content: "";
-  position: absolute;
-  inset: -10% 7% 5%;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse,
-    color-mix(in srgb, var(--accent) 6%, #35372d) 0%,
-    #24261f88 35%,
-    transparent 70%
-  );
-  filter: blur(18px);
-}
-.floor-rings {
-  position: absolute;
-  inset: 5% 3% 10%;
-  border-radius: 50%;
-  border: 1px solid #ffffff0e;
-  box-shadow:
-    0 20px 60px #0005,
-    inset 0 -12px 28px #0002;
-  transform: perspective(600px) rotateX(57deg);
-}
-.floor-rings:after {
-  content: "";
-  position: absolute;
-  inset: 12%;
-  border: 1px solid #ffffff08;
-  border-radius: 50%;
-}
-.floor-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 45%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #ffffff0c, transparent);
-}
 .bike-stage {
   position: absolute;
   z-index: 2;
@@ -362,13 +315,55 @@ svg {
   pointer-events: none;
   container-type: size;
 }
-.bike-art {
-  position: relative;
-  /* The largest box of the artwork's ratio that fits the stage, so the
-     wheels (placed in %) stay registered to the frame. */
+/* The largest box of the artwork's ratio that fits the stage, so the wheels
+   (placed in %) stay registered to the frame. The floor shares the box. */
+.bike-art,
+.bike-floor {
   width: min(100cqw, 100cqh * var(--ratio));
   aspect-ratio: var(--ratio);
-  filter: drop-shadow(0 23px 15px #0009);
+}
+.bike-floor {
+  position: absolute;
+}
+/* The horizon sits behind the wheels, below the hubs, so it shows through
+   the spokes. The tyres touch the ground at --ground (set per bike in
+   main.ts). Both run off the sides of the screen. The layer starts a stage
+   height (100cqh) above the horizon, so the gradients place it at 100cqh. */
+.bike-floor:before,
+.bike-floor:after {
+  content: "";
+  position: absolute;
+}
+.bike-floor:before {
+  --horizon-line: #ffffff0d;
+  top: calc(var(--ground) - 10% - 100cqh);
+  left: -100vw;
+  right: -100vw;
+  height: calc(100cqh + 100vh);
+  /* Light rises from the horizon, up past the bike; the floor fades out
+     quickly below it. */
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--accent) 2%, #ffffff03) 80cqh,
+    color-mix(in srgb, var(--accent) 5%, #ffffff09) 100cqh,
+    var(--horizon-line) 100cqh calc(100cqh + 1px),
+    #ffffff05 calc(100cqh + 1px),
+    transparent calc(100cqh + 25vh)
+  );
+}
+/* A soft contact shadow where the tyres meet the ground. */
+.bike-floor:after {
+  top: var(--ground);
+  left: 3%;
+  right: 3%;
+  height: 7%;
+  translate: 0 -50%;
+  background: radial-gradient(closest-side, #0006, transparent);
+  filter: blur(6px);
+}
+.bike-art {
+  position: relative;
+  filter: drop-shadow(0 12px 20px #0005);
   /* Keep the artwork (and its costly shadow) on its own GPU layer so the
      arrival animation composites instead of repainting the stage. */
   will-change: transform, opacity;
@@ -741,9 +736,6 @@ body:has(dialog[open]) {
   .bike-info p {
     max-width: 250px;
   }
-  .floor {
-    top: 59%;
-  }
   .side-note {
     display: none;
   }
@@ -814,15 +806,6 @@ body:has(dialog[open]) {
   }
   .bike-stage {
     inset: 29% 1% 36%;
-  }
-  .floor {
-    top: 48%;
-    left: 0;
-    width: 100%;
-    height: 19%;
-  }
-  .floor-rings {
-    inset: 5% 6% 10%;
   }
   .bike-info {
     left: 6%;
@@ -953,10 +936,6 @@ body:has(dialog[open]) {
   .bike-stage {
     inset: 23% 23% 26%;
   }
-  .floor {
-    top: 53%;
-    height: 30%;
-  }
   .bike-info {
     max-width: min(22vw, 250px);
   }
@@ -992,10 +971,6 @@ body:has(dialog[open]) {
   }
   .bike-stage {
     inset: 25% 4% 45%;
-  }
-  .floor {
-    top: 43%;
-    height: 18%;
   }
   .bike-info p {
     font-size: 9px;
@@ -1261,10 +1236,6 @@ body:has(dialog[open]) {
   }
   .title-wrap {
     inset: auto 4% calc(100% - var(--bike-top) - 10vw);
-  }
-  .floor {
-    top: calc(var(--bike-top) + 33vw);
-    height: 38vw;
   }
 }
 /* iOS 26 blurs the top of a home-screen app unless an opaque fixed element

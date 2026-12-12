@@ -12,6 +12,7 @@ function element<T extends HTMLElement>(id: string): T {
 const stage = element("stage");
 const image = element<HTMLImageElement>("bike-image");
 const art = element("bike-art");
+const bikeStage = element("bike-stage");
 const wheels = [...art.querySelectorAll<HTMLImageElement>(".bike-wheel")];
 // Wheel [left, top, diameter] in % of the frame layer, from tools/prepare-images.mjs.
 const layers: Record<string, { ratio: number; wheels: number[][] }> = layerData;
@@ -105,10 +106,7 @@ function renderBike(direction: number) {
   if (bike.story)
     story.href = `https://www.trovster.com/loves/cycling/${bike.story}`;
   else story.removeAttribute("href");
-  element("bike-stage").setAttribute(
-    "aria-label",
-    `${bikeName(bike)}: illustration`,
-  );
+  bikeStage.setAttribute("aria-label", `${bikeName(bike)}: illustration`);
   element("current-number").textContent = number(state.index);
   element("chapter-label").textContent =
     `${number(state.index)} — The Collection`;
@@ -119,7 +117,13 @@ function renderBike(direction: number) {
   element("announcement").textContent =
     `${state.index + 1} of ${bikes.length}: ${bikeName(bike)}. ${bike.category}.`;
   const layout = layers[bike.id];
-  art.style.setProperty("--ratio", String(layout.ratio));
+  const [, wheelTop, wheelSize] = layout.wheels[0];
+  bikeStage.style.setProperty("--ratio", String(layout.ratio));
+  // Tyres fill their wheel images, so the bottom of a wheel is the ground line.
+  bikeStage.style.setProperty(
+    "--ground",
+    `${wheelTop + wheelSize * layout.ratio}%`,
+  );
   wheels.forEach((wheel, i) => {
     const [left, top, size] = layout.wheels[i];
     Object.assign(wheel.style, {
