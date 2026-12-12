@@ -73,11 +73,17 @@ function navigate(index: number, smooth = true) {
   if (!smooth || motion.matches) select(next);
 }
 
+// A horizontal swipe's target: that bike follows the finger in, so the next
+// one arrives from the right (rolling backwards).
+let swipedTo = -1;
+
 function select(index: number) {
-  const direction = Math.sign(index - state.index);
+  const direction =
+    Math.sign(index - state.index) * (index === swipedTo ? -1 : 1);
   const next = updateState(state, { type: "select", index }, bikes.length);
   if (next === state) return;
   state = next;
+  swipedTo = -1;
   renderBike(direction);
 }
 
@@ -321,9 +327,10 @@ on(stage, "pointerup", (event) => {
   const dx = event.clientX - swipe.x,
     dy = event.clientY - swipe.y;
   swipe = undefined;
-  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5)
-    navigate(state.index - Math.sign(dx)); // swipe left for the next bike
-  else if (
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    swipedTo = state.index - Math.sign(dx); // swipe left for the next bike
+    navigate(swipedTo);
+  } else if (
     standalone.matches &&
     Math.abs(dy) > 40 &&
     Math.abs(dy) > Math.abs(dx) * 1.5
