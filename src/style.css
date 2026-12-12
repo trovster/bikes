@@ -244,7 +244,7 @@ svg {
 .chapter-label {
   position: absolute;
   z-index: 3;
-  top: 92px;
+  top: 85px;
   left: 4.2%;
   display: flex;
   align-items: center;
@@ -688,7 +688,7 @@ body:has(dialog[open]) {
     height: 130px;
   }
   .chapter-label {
-    top: 126px;
+    top: 102px;
   }
   .bike-info {
     max-width: 370px;
@@ -725,7 +725,7 @@ body:has(dialog[open]) {
     height: 90px;
   }
   .chapter-label {
-    top: 92px;
+    top: 70px;
   }
   .title-wrap {
     top: 23%;
@@ -738,12 +738,6 @@ body:has(dialog[open]) {
   }
   .bike-stage {
     inset: 32% 8% 25%;
-  }
-  .bike-info {
-    max-width: 270px;
-  }
-  .bike-info p {
-    max-width: 250px;
   }
   .side-note {
     display: none;
@@ -791,7 +785,7 @@ body:has(dialog[open]) {
   /* Tucked under the logo, level with the home-screen app's 70px (which
      starts under the status bar). */
   .stage {
-    --label-top: 78px;
+    --label-top: 70px;
   }
   .chapter-label {
     top: var(--label-top);
@@ -935,7 +929,7 @@ body:has(dialog[open]) {
     height: 70px;
   }
   .chapter-label {
-    top: 83px;
+    top: 70px;
   }
   .title-wrap {
     top: 17%;
@@ -1213,9 +1207,10 @@ body:has(dialog[open]) {
     opacity: 0.4;
   }
 }
-/* Phones tall enough to centre the artwork (below): the tagline reads
-   across, under the chapter label's text. */
-@media (max-width: 650px) and (min-height: 600px) {
+/* Phones tall for their width (at least 8:5): the tagline reads across,
+   under the chapter label's text. Wider or shorter phones have a larger
+   title nearer the label, so the tagline stays hidden there. */
+@media (max-width: 650px) and (min-height: 600px) and (max-aspect-ratio: 5/8) {
   .side-note {
     display: block;
     top: calc(var(--label-top) + 18px);
@@ -1237,22 +1232,32 @@ body:has(dialog[open]) {
    artboard, so nothing moves as Safari's toolbar collapses. The details get a
    fixed allowance (not their measured height, which changes with each
    description) and the bike sits on the bottom of its box, so the floor, bike
-   and title hold the same place for every bike. */
+   and title hold the same place for every bike. The title and bike scale with
+   --u: 1vw, capped by height so wide but short phones fit too. */
 @media (max-width: 650px) and (min-height: 600px) {
+  .stage {
+    --u: min(1vw, 0.69svh);
+  }
+  .display-title {
+    font-size: calc(36 * var(--u));
+  }
+  .display-title.is-long {
+    font-size: calc(25 * var(--u));
+  }
   .stage-artwork {
     --middle: calc(
       (var(--label-top) + 50px + 100% - var(--details-bottom) - 115px - 16px) /
         2
     );
-    --bike-top: calc(var(--middle) + 8px - 20vw);
+    --bike-top: calc(var(--middle) + 8px - 20 * var(--u));
   }
   .bike-stage {
     inset: var(--bike-top) 1% auto;
-    height: 60vw;
+    height: calc(60 * var(--u));
     align-items: flex-end;
   }
   .title-wrap {
-    inset: auto 4% calc(100% - var(--bike-top) - 10vw);
+    inset: auto 4% calc(100% - var(--bike-top) - 10 * var(--u));
   }
 }
 /* iOS 26 blurs the top of a home-screen app unless an opaque fixed element

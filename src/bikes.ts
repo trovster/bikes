@@ -48,7 +48,7 @@ export const bikes: readonly Bike[] = [
     headline: "Finding a different pace.",
     tagline: "Find Your Rhythm on the Road.",
     description:
-      "Bought in 2011 to help with recovery and fitness. More than 8,000 miles later, a love of road cycling stuck.",
+      "Bought in 2011 to help with injury recovery. More than 8,000 miles later, a love of road cycling stuck.",
     // story: "road-cycling",
   },
   {
@@ -61,7 +61,7 @@ export const bikes: readonly Bike[] = [
     headline: "Take the long way home.",
     tagline: "Where the Tarmac Ends.",
     description:
-      "A simple aluminium gravel bike for getting back out in 2026. Made for exploring the lanes around Lincolnshire.",
+      "A simple gravel bike for getting back out in 2026. Made for exploring the lanes around Lincolnshire.",
   },
   {
     id: "timetry-dirt-jump",
@@ -73,7 +73,7 @@ export const bikes: readonly Bike[] = [
     headline: "A little more airtime.",
     tagline: "Built for a Little Airtime.",
     description:
-      "After a few visits to the local dirt jumps, I wanted something between a trail bike and a BMX. This is it.",
+      "After a few visits to the local dirt jumps, I knew I wanted a jump bike, so I bought this.",
   },
   {
     id: "stanton-slackline",
@@ -85,7 +85,7 @@ export const bikes: readonly Bike[] = [
     headline: "Keeping things simple.",
     tagline: "Steel Frame. Simple Pleasures.",
     description:
-      "A British steel hardtail for muddy winter trails. Less maintenance, a playful ride, and plenty of character.",
+      "A British steel hardtail for muddy winter trails. Less maintenance, a playful ride, and plenty of fun.",
   },
   {
     id: "blank-ammo-bmx",
@@ -119,10 +119,10 @@ export const bikes: readonly Bike[] = [
     category: "Trail / Silver edition",
     accent: "#a5a5a5",
     paint: "#c5c7c9",
-    headline: "The full-suspension beginning.",
+    headline: "Delving into full-suspension.",
     tagline: "The Start of Something Wilder.",
     description:
-      "My first full-suspension bike with decent Fox suspension. The trails suddenly felt a lot more comfortable.",
+      "Copying a friends bike, the trails suddenly felt a lot more comfortable with bouncy suspension.",
   },
   {
     id: "lapierre-zesty-black",
