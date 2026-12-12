@@ -1,5 +1,6 @@
 import "./style.css";
-import { bikes, bikeImage, bikeName, bikeSrcset } from "./bikes.ts";
+import { bikes, bikeImage, bikeName, bikeSrcset, wheelImage } from "./bikes.ts";
+import layerData from "./layers.json";
 import { nearestChapter, updateState, type ShowroomState } from "./state.ts";
 import { mountIcons } from "./icons.ts";
 
@@ -10,6 +11,10 @@ function element<T extends HTMLElement>(id: string): T {
 }
 const stage = element("stage");
 const image = element<HTMLImageElement>("bike-image");
+const art = element("bike-art");
+const wheels = [...art.querySelectorAll<HTMLImageElement>(".bike-wheel")];
+// Wheel [left, top, diameter] in % of the frame layer, from tools/prepare-images.mjs.
+const layers: Record<string, { ratio: number; wheels: number[][] }> = layerData;
 const previousButton = element<HTMLButtonElement>("previous-bike");
 const nextButton = element<HTMLButtonElement>("next-bike");
 const collection = element<HTMLDialogElement>("collection-dialog");
@@ -68,13 +73,23 @@ function navigate(index: number, smooth = true) {
 }
 
 function select(index: number) {
+  const direction = Math.sign(index - state.index);
   const next = updateState(state, { type: "select", index }, bikes.length);
   if (next === state) return;
   state = next;
-  renderBike();
+  renderBike(direction);
 }
 
-function renderBike(animate = true) {
+const preload = (src: string, srcset = "") => {
+  const next = new Image();
+  next.sizes = image.sizes;
+  next.srcset = srcset;
+  next.src = src;
+  next.decode().catch(() => {});
+};
+
+// direction: 1 rolls the bike in forwards from the left, -1 backwards from the right, 0 is still.
+function renderBike(direction: number) {
   const bike = bikes[state.index];
   document.documentElement.style.setProperty("--accent", bike.accent);
   element("brand").textContent = bike.brand;
@@ -103,8 +118,19 @@ function renderBike(animate = true) {
       : "Scroll to discover";
   element("announcement").textContent =
     `${state.index + 1} of ${bikes.length}: ${bikeName(bike)}. ${bike.category}.`;
-  image.srcset = bikeSrcset(bike);
-  image.src = bikeImage(bike);
+  const layout = layers[bike.id];
+  art.style.setProperty("--ratio", String(layout.ratio));
+  wheels.forEach((wheel, i) => {
+    const [left, top, size] = layout.wheels[i];
+    Object.assign(wheel.style, {
+      left: `${left}%`,
+      top: `${top}%`,
+      width: `${size}%`,
+    });
+    wheel.src = wheelImage(bike, i ? "front" : "back");
+  });
+  image.srcset = bikeSrcset(bike, "frame/");
+  image.src = bikeImage(bike, "frame/");
   image.alt = `${bikeName(bike)} bicycle illustration. ${bike.category}.`;
   fitTitles();
   stage.dataset.index = String(state.index);
@@ -123,11 +149,22 @@ function renderBike(animate = true) {
   if (location.hash !== hash)
     history.replaceState(null, "", hash || location.pathname + location.search);
   // Web Animations restart without forcing a reflow; transform/opacity stay on the compositor.
-  if (animate && !motion.matches) {
-    image.animate(
-      { opacity: [0, 1], transform: ["translateX(24px)", "none"] },
-      { duration: 550, easing: "ease" },
+  if (direction && !motion.matches) {
+    // The wheels turn exactly as far as the bike travels (angle = distance / radius),
+    // on the same timing, so they roll rather than slide.
+    const travel = 8; // % of the artwork's width
+    const turn =
+      ((-direction * travel * 2) / layout.wheels[0][2]) * (180 / Math.PI);
+    const roll = { duration: 650, easing: "cubic-bezier(0.25, 0.6, 0.3, 1)" };
+    art.animate(
+      {
+        opacity: [0, 1],
+        transform: [`translateX(${-direction * travel}%)`, "none"],
+      },
+      roll,
     );
+    for (const wheel of wheels)
+      wheel.animate({ transform: [`rotate(${turn}deg)`, "none"] }, roll);
     details.animate(
       { opacity: [0.2, 1], transform: ["translateY(6px)", "none"] },
       { duration: 400, easing: "ease" },
@@ -136,11 +173,9 @@ function renderBike(animate = true) {
   // Fetch and decode neighbours off the main thread so the next swap is instant.
   for (const i of [state.index - 1, state.index + 1])
     if (bikes[i]) {
-      const next = new Image();
-      next.sizes = image.sizes;
-      next.srcset = bikeSrcset(bikes[i]);
-      next.src = bikeImage(bikes[i]);
-      next.decode().catch(() => {});
+      preload(bikeImage(bikes[i], "frame/"), bikeSrcset(bikes[i], "frame/"));
+      preload(wheelImage(bikes[i], "back"));
+      preload(wheelImage(bikes[i], "front"));
     }
 }
 
@@ -316,14 +351,17 @@ window.addEventListener(
   { signal: events.signal },
 );
 measureChapters();
-renderBike(false);
+renderBike(0);
 mountIcons();
 history.scrollRestoration = "manual";
 navigate(state.index, false);
 stage.dataset.ready = "true";
 void document.fonts.ready.then(fitTitles);
 // The web-app loading screen (CSS, standalone only) lifts once the first bike can paint.
-void Promise.all([image.decode(), document.fonts.ready])
+void Promise.all([
+  ...[image, ...wheels].map((layer) => layer.decode()),
+  document.fonts.ready,
+])
   .catch(() => {})
   .then(() => (document.documentElement.dataset.loaded = "true"));
 if (import.meta.env.PROD && "serviceWorker" in navigator)

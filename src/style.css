@@ -360,16 +360,28 @@ svg {
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  container-type: size;
+}
+.bike-art {
+  position: relative;
+  /* The largest box of the artwork's ratio that fits the stage, so the
+     wheels (placed in %) stay registered to the frame. */
+  width: min(100cqw, 100cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  filter: drop-shadow(0 23px 15px #0009);
+  /* Keep the artwork (and its costly shadow) on its own GPU layer so the
+     arrival animation composites instead of repainting the stage. */
+  will-change: transform, opacity;
 }
 .bike-image {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 23px 15px #0009);
-  /* Keep the image (and its costly shadow) on its own GPU layer so the
-     arrival animation composites instead of repainting the stage. */
-  will-change: transform, opacity;
+}
+.bike-wheel {
+  position: absolute;
+  height: auto;
 }
 .bike-info {
   position: absolute;

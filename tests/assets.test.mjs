@@ -2,7 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
 import { stat } from "node:fs/promises";
-import { bikes, bikeImage, bikeSrcset, imageWidths } from "../src/bikes.ts";
+import {
+  bikes,
+  bikeImage,
+  bikeSrcset,
+  imageWidths,
+  wheelImage,
+} from "../src/bikes.ts";
+import layers from "../src/layers.json" with { type: "json" };
 
 test("all twelve bike placeholders are independent, transparent, web-sized images", async () => {
   assert.equal(bikes.length, 12);
@@ -64,5 +71,27 @@ test("each bike has smaller srcset copies at their stated widths", async () => {
       previous = size;
     }
     assert.match(bikeSrcset(bike), new RegExp(`${bike.id}-400\\.webp 400w`));
+  }
+});
+
+test("each bike's frame and wheel layers line up with the complete bike", async () => {
+  const meta = (src) =>
+    sharp(new URL(`../public${src}`, import.meta.url).pathname).metadata();
+  for (const bike of bikes) {
+    const whole = await meta(bikeImage(bike));
+    const frame = await meta(bikeImage(bike, "frame/"));
+    assert.deepEqual([frame.width, frame.height], [whole.width, whole.height]);
+    const { ratio, wheels } = layers[bike.id];
+    assert.ok(Math.abs(frame.width / frame.height - ratio) < 0.005, bike.id);
+    assert.equal(wheels.length, 2);
+    for (const name of ["back", "front"]) {
+      const wheel = await meta(wheelImage(bike, name));
+      assert.equal(wheel.hasAlpha, true);
+      assert.equal(
+        wheel.width,
+        wheel.height,
+        `${bike.id} ${name} wheel is square`,
+      );
+    }
   }
 });

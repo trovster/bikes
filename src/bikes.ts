@@ -162,12 +162,16 @@ export const bikes: readonly Bike[] = [
   },
 ];
 
-export const bikeImage = (bike: Bike) => `/bikes/${bike.id}.webp`;
+// The complete bike, or a layer of it ("frame/"): see tools/prepare-images.mjs.
+export const bikeImage = (bike: Bike, layer = "") =>
+  `/bikes/${layer}${bike.id}.webp`;
 // Smaller copies made by tools/prepare-images.mjs; the 1600px original is the largest.
 export const imageWidths = [400, 800, 1200] as const;
-export const bikeSrcset = (bike: Bike) =>
+export const bikeSrcset = (bike: Bike, layer = "") =>
   [
-    ...imageWidths.map((w) => `/bikes/${bike.id}-${w}.webp ${w}w`),
-    `${bikeImage(bike)} 1600w`,
+    ...imageWidths.map((w) => `/bikes/${layer}${bike.id}-${w}.webp ${w}w`),
+    `${bikeImage(bike, layer)} 1600w`,
   ].join(", ");
+export const wheelImage = (bike: Bike, wheel: "back" | "front") =>
+  `/bikes/wheel/${bike.id}-${wheel}.webp`;
 export const bikeName = (bike: Bike) => `${bike.brand} ${bike.model}`;
