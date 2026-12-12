@@ -73,6 +73,9 @@ test("arrow keys jump between bikes and leave open dialogs alone", async ({
 test("taglines and configured story links follow each selected bike", async ({
   page,
 }) => {
+  // Visits all 12 bikes, each decoding a frame and two wheel layers (plus
+  // neighbours): CI's software renderer needs more than the default 30s.
+  test.slow();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const stories = bikes.map((bike) => bike.story);
