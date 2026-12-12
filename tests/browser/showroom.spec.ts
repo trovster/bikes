@@ -466,9 +466,9 @@ test.describe("touch navigation", () => {
         touchPoints: [],
       });
     };
-    await swipe(60, 330);
-    await expect(page.locator("#stage")).toHaveAttribute("data-index", "1");
     await swipe(330, 60);
+    await expect(page.locator("#stage")).toHaveAttribute("data-index", "1");
+    await swipe(60, 330);
     await expect(page.locator("#stage")).toHaveAttribute("data-index", "0");
     await session.detach();
   });

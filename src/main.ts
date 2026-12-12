@@ -322,7 +322,7 @@ on(stage, "pointerup", (event) => {
     dy = event.clientY - swipe.y;
   swipe = undefined;
   if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5)
-    navigate(state.index + Math.sign(dx));
+    navigate(state.index - Math.sign(dx)); // swipe left for the next bike
   else if (
     standalone.matches &&
     Math.abs(dy) > 40 &&
