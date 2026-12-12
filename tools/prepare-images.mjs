@@ -92,7 +92,7 @@ for (const bike of bikes) {
   for (const name of ["back", "front"])
     await sharp(path.join(dir, `wheel-${name}.png`))
       .resize({ width: Math.round((wheel * 1600) / width) })
-      .webp({ quality: 90, effort: 6 })
+      .webp({ quality: 82, effort: 6 })
       .toFile(path.join(root, "public/bikes/wheel", `${bike.id}-${name}.webp`));
   const pct = (n, of) => +((n / of) * 100).toFixed(3);
   layers[bike.id] = {
